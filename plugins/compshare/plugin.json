@@ -1,7 +1,7 @@
 {
   "packageId": "custom.provider-2f11df36-1",
   "contract": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "支持图像、视频和语音生成，可管理音色库。",
   "title": "优云智算",
   "environment": "matrix.host/1",
@@ -1512,5 +1512,5 @@
       }
     }
   ],
-  "minAppVersion": "0.1.0-preview.1"
+  "minAppVersion": "0.1.0-preview.5"
 }

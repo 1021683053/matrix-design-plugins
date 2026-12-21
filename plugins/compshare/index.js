@@ -161,8 +161,8 @@ function speech(model, b, items, sdk) {
       const url = audio >= 0 ? sdk.asset(audio) : 'voice://' + voice.source + '/' + voice.voice_id;
       content.push({ type: 'audio_url', role: 'reference_audio', audio_url: { url } });
     }
-    return sdk.request({
-      matrixPayload: { model, content, output_format, audio_config: { sample_rate } },
+    return sdk.http.request({
+      body: { model, content, output_format, audio_config: { sample_rate } },
     });
   }
   const text = str(dialogue, '请输入配音正文');
@@ -191,9 +191,9 @@ function speech(model, b, items, sdk) {
     if (Array.from(b.emotion_description).length > 200) throw Error('情绪描述最多 200 字符');
     payload.emotion_description = b.emotion_description;
   }
-  return sdk.request({ matrixPayload: payload });
+  return sdk.http.request({ body: payload });
 }
-/** 按模型及操作构造提交或查询请求。 */
+/** 按模型及操作构造提交请求，查询由宿主按路由发起。 */
 export function request(input, sdk) {
   const b = input.body;
   const model = str(input.modelId, '缺少所选模型');
@@ -211,16 +211,16 @@ export function request(input, sdk) {
       throw Error('不支持的 H3 视频分辨率，请选择 480P、768P、1080P、2K 或 4K');
     if (b.use_context_ir != null && typeof b.use_context_ir !== 'boolean')
       throw Error('提示词优化必须是布尔值');
-    const matrixPayload = { model, content: videoContent(input, items, sdk) };
+    const body = { model, content: videoContent(input, items, sdk) };
     for (const key of ['duration', 'resolution', 'ratio', 'use_context_ir'])
-      if (b[key] != null) matrixPayload[key] = b[key];
+      if (b[key] != null) body[key] = b[key];
     if (
-      matrixPayload.ratio === 'adaptive' &&
-      !matrixPayload.content.some((item) => item.type === 'image_url')
+      body.ratio === 'adaptive' &&
+      !body.content.some((item) => item.type === 'image_url')
     ) {
-      matrixPayload.ratio = '16:9';
+      body.ratio = '16:9';
     }
-    return sdk.request({ matrixPayload });
+    return sdk.http.request({ body });
   }
   const spec = imageSpecs.get(model);
   if (!spec || input.operationId !== 'image.generate') throw Error('不支持的图片模型或操作');
@@ -247,11 +247,11 @@ export function request(input, sdk) {
   if (Array.from(prompt).length > 7000)
     throw Error('图片提示词最多 7000 个 Unicode 码点（含上游文本）');
   if (references.length > 10) throw Error('最多十张参考图');
-  const matrixPayload = { model, prompt };
+  const body = { model, prompt };
   for (const key of ['aspect_ratio', 'resolution', 'optimize_prompt'])
-    if (b[key] != null) matrixPayload[key] = b[key];
+    if (b[key] != null) body[key] = b[key];
   if (references.length)
-    matrixPayload.reference_images = references.map(([item, i]) => {
+    body.reference_images = references.map(([item, i]) => {
       const info = sdk.image?.info(i);
       const type = kind(item);
       if (type && type !== 'image') throw Error('参考槽只接受图片');
@@ -261,7 +261,7 @@ export function request(input, sdk) {
         throw Error('参考图须非空且不超过 30 MiB');
       return { asset_id: sdk.upload(i) };
     });
-  return sdk.request({ matrixPayload });
+  return sdk.http.request({ body });
 }
 /** 解析服务回执并保留可用的结果地址。 */
 export function response(input, sdk) {

@@ -1,8 +1,8 @@
 {
   "packageId": "custom.provider-6180b1b6-3",
   "contract": 1,
-  "version": "1.0.2",
-  "minAppVersion": "0.1.0-preview.1",
+  "version": "1.0.3",
+  "minAppVersion": "0.1.0-preview.5",
   "description": "支持图像、多角度、视频、数字人和超分辨率，需自备网关地址。",
   "title": "PrismForge",
   "environment": "matrix.host/1",

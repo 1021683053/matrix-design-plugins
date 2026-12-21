@@ -2,6 +2,8 @@
 
 根据 [路由清单](../plugin.json)、[入口实现](../index.js) 和 [离线样例](../tests/examples.json) 整理。地址相对于用户配置的网关，凭据由宿主按 Bearer 方式注入。避免在基础地址中重复拼接路由前缀。
 
+提交入口使用 `sdk.http.request({ body })`，按清单路由发送 POST。素材占位符由宿主在发送前替换。
+
 | 能力 | 任务路径 | 请求约定 |
 | --- | --- | --- |
 | 生图与局部重绘 | `/v1/models/qwen-image/images`、`/v1/models/minimax-h3-image/images` | 画幅用 `aspect_ratio`，参考图用 `reference_images`。局部重绘启用 `use_context_ir`。 |

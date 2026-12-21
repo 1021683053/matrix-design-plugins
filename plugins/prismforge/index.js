@@ -244,14 +244,14 @@ function imageAngle(b, a, sdk) {
     ...(prompt ? { additional_prompt: prompt } : {}),
   };
 }
-/** 按模型及操作构造提交或查询请求。 */
+/** 按模型及操作构造提交请求，查询由宿主按路由发起。 */
 export function request(input, sdk) {
   const b = input.body,
     a = input.inputs ?? b.inputs ?? [],
     op = input.operationId,
     m = input.modelId,
     p = String(b.prompt ?? '').trim(),
-    send = (v) => sdk.request({ matrixPayload: v });
+    send = (body) => sdk.http.request({ body });
   if (m === ANGLES) {
     if (op !== 'image.angle') throw Error('此型号仅用于图片多角度工具');
     return send(imageAngle(b, a, sdk));

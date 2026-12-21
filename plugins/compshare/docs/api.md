@@ -2,6 +2,8 @@
 
 依据 [清单](../plugin.json)、[请求与回执转换](../index.js) 和 [脱敏样例](../tests/examples.json) 整理。默认服务为 https://cp.compshare.cn 。宿主按 Bearer 方式注入凭据。同一任务超时重试沿用幂等键，新任务使用新键。
 
+提交入口使用 `sdk.http.request({ body })`，按清单路由发送 POST。素材占位符由宿主在发送前替换。
+
 | 功能 | 提交和查询 | 素材与结果 |
 | --- | --- | --- |
 | 图片 | `/image/v1/tasks` | 经 `/image/v1/upload_urls` 和 `/image/v1/assets` 登记参考图，读取 `reference.asset_id`。输出 PNG。 |

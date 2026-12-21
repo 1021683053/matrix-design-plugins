@@ -25,7 +25,7 @@ function extract(folder, data, minimum) {
   assert.equal(content.digest, digest(content.source), '源码校验失败');
   const match = /^export default\s+(\{[\s\S]*\})\s+as const;?$/.exec(content.source.trim());
   assert(match, '声明格式无效');
-  const { readme, script, examples, tests, ...header } = JSON.parse(match[1]);
+  const { readme, docs, script, examples, tests, ...header } = JSON.parse(match[1]);
   assert.equal(header.packageId, content.packageId);
   assert.match(header.packageId, /^custom\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/);
   header.minAppVersion ??= minimum;
@@ -51,6 +51,20 @@ function extract(folder, data, minimum) {
   mkdirSync(folder);
   writeFileSync(join(folder, 'plugin.json'), JSON.stringify(header, null, 2) + '\n');
   if (readme) writeFileSync(join(folder, 'README.md'), readme);
+  if (docs !== undefined) {
+    assert(
+      docs && typeof docs === 'object' && !Array.isArray(docs) && Object.keys(docs).length,
+      '开发资料格式无效',
+    );
+    mkdirSync(join(folder, 'docs'));
+    for (const [key, text] of Object.entries(docs)) {
+      assert(
+        ['requirements', 'api'].includes(key) && typeof text === 'string' && text.trim(),
+        '开发资料格式无效',
+      );
+      writeFileSync(join(folder, 'docs', key + '.md'), text);
+    }
+  }
   if (script) writeFileSync(join(folder, 'index.' + script.language), script.source);
   if (samples) {
     mkdirSync(join(folder, 'tests'));

@@ -20,13 +20,21 @@ function filesIn(folder, prefix = '') {
     if (entry.name === '.DS_Store') continue;
     const key = prefix + entry.name;
     const path = join(folder, entry.name);
-    if (key === 'tests' && entry.isDirectory()) {
-      Object.assign(files, filesIn(path, 'tests/'));
+    if ((key === 'tests' || key === 'docs') && entry.isDirectory()) {
+      Object.assign(files, filesIn(path, key + '/'));
       continue;
     }
     assert(
       entry.isFile() &&
-        ['plugin.json', 'index.ts', 'index.js', 'README.md', 'tests/examples.json'].includes(key),
+        [
+          'plugin.json',
+          'index.ts',
+          'index.js',
+          'README.md',
+          'tests/examples.json',
+          'docs/requirements.md',
+          'docs/api.md',
+        ].includes(key),
       '不支持的插件文件 ' + key,
     );
     files[key] = new TextDecoder('utf-8', { fatal: true })
@@ -74,6 +82,7 @@ export function pack(folder) {
   for (const field of [
     'script',
     'readme',
+    'docs',
     'examples',
     'tests',
     'sources',
@@ -86,6 +95,22 @@ export function pack(folder) {
   if (readme) {
     assert(readme.length <= 16000, '说明过长');
     manifest.readme = readme;
+  }
+  for (const [key, limit] of [
+    ['requirements', 16000],
+    ['api', 24000],
+  ]) {
+    const text = files['docs/' + key + '.md'];
+    if (!text?.trim()) continue;
+    assert(text.length <= limit, '资料过长 ' + key);
+    assert(
+      !/(?:api[ _-]?key|token|password|secret|signature|authorization|cookie|密钥|密码|口令)["']?\s*[:=]|https?:\/\/[^\s"/]+@|https?:\/\/[^\s"]*[?#]|file:\/\//i.test(
+        text.normalize('NFKC'),
+      ),
+      '开发资料含疑似私密信息',
+    );
+    manifest.docs ??= {};
+    manifest.docs[key] = text;
   }
   const entries = ['ts', 'js'].filter((lang) => Object.hasOwn(files, 'index.' + lang));
   assert(entries.length <= 1, '只允许一个入口');

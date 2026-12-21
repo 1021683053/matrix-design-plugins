@@ -187,3 +187,36 @@ test('所有上架插件的分享包都能独立还原并逐字节重新构建',
     assert.equal(pack(unpack(root, data)).data, data);
   }
 });
+
+test('开发资料随版本发布，拒绝私密内容、未知文件和越界路径', (t) => {
+  const { root, folder, edit } = workspace(t);
+  const docs = join(folder, 'docs');
+  mkdirSync(docs);
+  writeFileSync(join(docs, 'requirements.md'), '保留原图。\r\n');
+  const api = join(docs, 'api.md');
+  writeFileSync(api, '使用画布接口。');
+  const original = pack(folder);
+  const copy = workspace(t);
+  rmSync(copy.folder, { recursive: true });
+  const restored = unpack(copy.root, original.data);
+  assert.equal(readFileSync(join(restored, 'docs/requirements.md'), 'utf8'), '保留原图。\n');
+  assert.equal(readFileSync(join(restored, 'docs/api.md'), 'utf8'), '使用画布接口。');
+  assert.equal(JSON.parse(readFileSync(join(restored, 'plugin.json'), 'utf8')).docs, undefined);
+  writeFileSync(api, '新增画布操作。');
+  assert.throws(() => build(root, 'market-2', [original.entry]), /提高插件版本/);
+  for (const value of ['token=example', 'https://example.org/path?id=1', '文'.repeat(24001)]) {
+    writeFileSync(api, value);
+    assert.throws(() => pack(folder), /开发资料|资料过长/);
+  }
+  writeFileSync(api, '使用画布接口。');
+  edit({ docs: { api: '重复声明' } });
+  assert.throws(() => pack(folder), /清单/);
+  writeFileSync(join(docs, 'notes.md'), '个人笔记');
+  assert.throws(() => pack(folder), /不支持的插件文件/);
+  const bad = JSON.parse(original.data);
+  bad.content.source = bad.content.source.replace('"api":', '"../notes":');
+  bad.content.digest = digest(bad.content.source);
+  bad.checksum = digest(JSON.stringify(bad.content));
+  assert.throws(() => unpack(copy.root, JSON.stringify(bad)), /开发资料格式无效/);
+  assert.equal(pack(restored).data, original.data);
+});

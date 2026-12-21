@@ -34,6 +34,17 @@ git diff -- plugins/
 
 直接维护源码时，可参考 [matrix-design-plugin Skill](.agents/skills/matrix-design-plugin/SKILL.md) 和 [图片协议示例](examples/image-provider/plugin.json)。`examples/` 中的文件不会上架。
 
+## 随包开发资料
+
+每个插件的 `README.md` 面向使用者。二次开发时，内置 Agent 直接读取以下 Markdown 文件，手工修改也使用同一组文件。
+
+| 文件 | 内容 | 长度上限 |
+| --- | --- | --- |
+| `docs/requirements.md` | 使用场景、功能范围、限制和验收条件 | 16,000 字符 |
+| `docs/api.md` | 已核实的调用约定、脱敏请求与回执、失败处理和公开资料来源 | 24,000 字符 |
+
+需求或接口有变化时同步更新相应文件。无需把资料再写进 `plugin.json`。两份文件都随分享包公开，解包会还原到原目录。提交前检查个人网关、会话原文、凭据、签名链接和真实请求数据。单独修改开发资料也要递增插件版本。组装后的插件声明总计不得超过 128 KiB。
+
 ## 版本规则
 
 | 字段 | 用途 |

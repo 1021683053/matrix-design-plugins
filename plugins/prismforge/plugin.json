@@ -1,7 +1,7 @@
 {
   "packageId": "custom.provider-6180b1b6-3",
   "contract": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "PrismForge",
   "environment": "matrix.host/1",
   "kind": "provider",

@@ -13,6 +13,16 @@ export function digest(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
+/** 解包和构建都按客户端的规则校验完整标识。 */
+export function assertPackageId(id) {
+  assert(
+    typeof id === 'string' &&
+      id.length <= 80 &&
+      /^custom\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(id),
+    '插件标识应以 custom. 和小写字母开头，仅用小写字母、数字及分隔符 . 或 -，总长不超过 80 个字符',
+  );
+}
+
 /** 拒绝符号链接、维护备份及未登记文件，构建进程不执行插件入口。 */
 function filesIn(folder, prefix = '') {
   const files = {};
@@ -49,11 +59,8 @@ export function pack(folder) {
   const files = filesIn(folder);
   const manifest = JSON.parse(files['plugin.json']);
   const { packageId, version, minAppVersion, kind, title, description } = manifest;
-  assert.match(packageId, /^custom\.[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/);
-  assert(
-    packageId.length <= 80 && versionPattern.test(version) && typeof version === 'string',
-    '插件版本应为三段整数',
-  );
+  assertPackageId(packageId);
+  assert(typeof version === 'string' && versionPattern.test(version), '插件版本应为三段整数');
   assert(
     typeof minAppVersion === 'string' &&
       minimumPattern.test(minAppVersion) &&

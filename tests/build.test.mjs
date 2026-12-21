@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import {
   cpSync,
@@ -141,6 +142,64 @@ test('分享包还原后可以重新构建，重复导入无变化，拒绝篡�
   assert.throws(() => unpack(root, data.replace('测试插件', '其他')), /校验/);
   const restored = unpack(root, data);
   assert.equal(pack(restored).data, data);
+});
+
+test('首次解包指定短名，构建后以新标识导出和更新，原始分享包保持不变', (t) => {
+  const { root, header } = workspace(t);
+  const source = workspace(t);
+  const requires = [{ packageId: header.packageId, minimum: header.version }];
+  source.edit({ packageId: 'custom.extension-12345678-a', requires });
+  const original = pack(source.folder).data;
+  const file = join(root, '测试插件.matrix-plugin.json');
+  writeFileSync(file, original);
+  cpSync(new URL('../scripts/', import.meta.url), join(root, 'scripts'), { recursive: true });
+  const cli = join(root, 'scripts/unpack.mjs');
+  for (const args of [['--id'], ['--id', 'one', '--id', 'two'], ['--unknown']])
+    assert.equal(spawnSync(process.execPath, [cli, file, ...args]).status, 1);
+  const result = spawnSync(process.execPath, [cli, file, '--id', 'photo-tools'], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(file, 'utf8'), original);
+
+  const packageId = 'custom.photo-tools';
+  const folder = join(root, 'plugins/photo-tools');
+  source.edit({ packageId, requires });
+  const expected = pack(source.folder);
+  const index = build(root, 'market.1');
+  const asset = join(root, 'dist', packageId + '.matrix-plugin.json');
+  assert.deepEqual(
+    index.plugins.find((item) => item.packageId === packageId),
+    expected.entry,
+  );
+  assert.equal(readFileSync(asset, 'utf8'), expected.data);
+  assert.equal(unpack(root, original, undefined, packageId), folder);
+  source.edit({ packageId, requires, version: '1.0.1' });
+  const updated = pack(source.folder);
+  assert.equal(unpack(root, updated.data), folder);
+  assert.equal(pack(folder).data, updated.data);
+  assert.throws(() => unpack(root, original, undefined, 'photo-tools'), /目标标识已存在/);
+});
+
+test('首次指定标识保留原包校验，拒绝无效标识、自依赖、改名及覆盖其他插件', (t) => {
+  const { root, folder, header } = workspace(t);
+  const existing = pack(folder).data;
+  const source = workspace(t);
+  source.edit({
+    packageId: 'custom.extension',
+    version: '2.0.0',
+    requires: [{ packageId: 'custom.other', minimum: '1.0.0' }],
+  });
+  const data = pack(source.folder).data;
+  for (const id of ['', '../escape', 'Demo', '3d', 'a..b', 'custom.', 'a'.repeat(74)])
+    assert.throws(() => unpack(root, data, undefined, id), /插件标识/);
+  assert.throws(() => unpack(root, data.replace('测试插件', '修改'), undefined, 'new'), /校验/);
+  assert.throws(() => unpack(root, data, undefined, 'other'), /依赖自身/);
+  assert.throws(() => unpack(root, existing, undefined, 'new'), /原插件已入库/);
+  assert.throws(() => unpack(root, data, undefined, header.packageId), /目标标识已存在/);
+  assert.throws(() => unpack(root, data, undefined, 'demo'), /目标目录/);
+  assert.deepEqual(readdirSync(join(root, 'plugins')), ['demo']);
+  assert.equal(pack(folder).data, existing);
 });
 
 test('同标识按实际目录更新，拒绝降级、同版改写和无效入口，保留原件', (t) => {

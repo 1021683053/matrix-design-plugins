@@ -14,6 +14,32 @@
 
 遇到 404 先核对网关地址、路由和部署模式。局部重绘出现 `missing_optimizer` 时需核对网关的改写模型配置。不自动重复提交。
 
+## MiniMax-H3-Image 参数映射
+
+| 参数 | 请求行为 |
+| --- | --- |
+| 画幅／分辨率 | 普通生图始终发送 `aspect_ratio`（仅 16:9、9:16、1:1、4:3、3:4、3:2、2:3）和 `resolution`（仅 1K、2K、4K），默认 1:1 和 1K。不提供自动模式或自定义值，不发送 `size`。局部重绘仍在已知原图尺寸时由脚本按原图比例计算 `size`，不接受手填尺寸。 |
+| 负面提示词／种子 | 非空负面提示词发送为 `negative_prompt`（最多 7,000 字符）；种子输入框接受十进制整数文本，校验 0～4294967295 后以 JSON 数字发送 `seed`，留空不发送。 |
+| 提示词改写 | 随网关配置时不发改写字段；关闭发送 `use_context_ir: false`，指定主模型发送 `use_context_ir: true`，指定辅助模型发送 `extensions.h3.use_auxiliary_optimizer: true` 并省略 `use_context_ir`。 |
+| 参考图 | 无图时省略 `reference_images`；有图时按输入顺序映射为 `{ "url": … }` 数组，最多 16 张 PNG/JPEG/WebP，合计最多 36 MiB。局部重绘只发送合成参考图，并固定启用主改写。 |
+
+纯文本生图的默认请求示例：`{"prompt":"画一只纸船","aspect_ratio":"1:1","resolution":"1K"}`。显式选择 3:2、2K，指定种子和负面提示词并关闭改写：`{"prompt":"画一只纸船","aspect_ratio":"3:2","resolution":"2K","negative_prompt":"水印","seed":0,"use_context_ir":false}`。
+
+正文提到 `GET /v1/models/minimax-h3-image` 查询能力，但未列出完整比例枚举和响应结构；插件不调用此接口。七种画幅为插件白名单，不代表已在网关确认全部比例与档位组合。创建任务返回 HTTP 202，成功结果为 PNG。显式请求改写但缺少绑定时返回 `422 missing_optimizer`；改写输出无效可在 `task.error` 看到 `optimizer_failed`。未实测网关对各比例与档位组合或局部重绘计算尺寸的受理情况、模型效果和费率。
+
+## MiniMax-H3 视频时长与改写
+
+`duration` 为整秒，默认 5，`resolution` 默认 `768P`。`480P` 和 `768P` 在 SGLang v6 下支持 4～30 秒，`1080P` 为 4～15 秒；vLLM-Omni 各档均为 4～15 秒。插件对 480P/768P 开放长时滑杆，不查询引擎、不发送引擎专用参数。
+
+| 改写选项 | 请求映射 |
+| --- | --- |
+| 随网关配置（默认） | 省略改写字段，由绑定和时长决定。 |
+| 关闭 | `use_context_ir: false`。 |
+| 启用改写 | `use_context_ir: true`；显式启用不强制选主模型。 |
+| 辅助改写模型 | `extensions.h3.use_auxiliary_optimizer: true`，省略 `use_context_ir`。 |
+
+示例：30 秒、768P 文生视频，显式选择辅助改写：`{"model":"MiniMax-H3","content":[{"type":"text","text":"固定镜头拍摄窗台上的纸船。"}],"duration":30,"resolution":"768P","ratio":"16:9","mute_audio":false,"extensions":{"h3":{"use_auxiliary_optimizer":true}}}`。显式改写未绑定对应模型时返回 `422 missing_optimizer`；引擎不接受参数组合时可能在查询的 `task.error.code` 返回 `unsupported_parameter`。真实网关的引擎、改写绑定和长时生成未实测。
+
 ## 接口原文
 
 下列路径相对于本机连接的站点根目录。发布时只保留路径。部署内容可能不同，维护前按需核对对应页面。

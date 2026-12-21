@@ -1,5 +1,5 @@
 const QWEN = ['1:1', '4:3', '3:4', '3:2', '2:3', '16:9', '9:16'];
-const H3I = ['1:1', '3:2', '16:9'];
+const H3I = ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3'];
 const H3V = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', 'adaptive'];
 /** 识别素材类型。 */
 const media = (x) => x.kind ?? x.type ?? x.mime?.split('/')[0];
@@ -7,6 +7,49 @@ const media = (x) => x.kind ?? x.type ?? x.mime?.split('/')[0];
 function pick(value, fallback, values, label) {
   const v = value ?? fallback;
   if (!values.includes(v)) throw Error(`${label}不受支持：${v}`);
+  return v;
+}
+/** H3-Image 两种操作共用的可选参数。 */
+function h3ImageOptions(b) {
+  const fields = {};
+  const negative = b.negative_prompt ?? b.negative;
+  if (negative != null && negative !== '') {
+    if (typeof negative !== 'string' || [...negative].length > 7000)
+      throw Error('负面提示词最多 7,000 字符');
+    if (negative.trim()) fields.negative_prompt = negative;
+  }
+  const rawSeed = b.seed ?? b['extra.seed'];
+  const seedText = typeof rawSeed === 'string' ? rawSeed.trim() : rawSeed;
+  if (seedText != null && seedText !== '') {
+    const seed = typeof seedText === 'string' && /^\d{1,10}$/.test(seedText)
+      ? Number(seedText) : seedText;
+    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295)
+      throw Error('种子须为 0～4294967295 的整数');
+    fields.seed = seed;
+  }
+  return fields;
+}
+/** 普通生图始终发送固定画幅和分辨率档位。 */
+function h3ImageGenerate(b, a, p, sdk) {
+  const v = {
+    prompt: p,
+    aspect_ratio: pick(b.aspect_ratio ?? b.ratio, '1:1', H3I, '画幅'),
+    resolution: pick(b.resolution, '1K', ['1K', '2K', '4K'], '分辨率'),
+    ...h3ImageOptions(b),
+  };
+  const optimizer = pick(b.optimizer ?? b['extra.optimizer'], 'default', ['default', 'off', 'primary', 'auxiliary'], '提示词改写');
+  if (optimizer === 'off') v.use_context_ir = false;
+  if (optimizer === 'primary') v.use_context_ir = true;
+  if (optimizer === 'auxiliary') v.extensions = { h3: { use_auxiliary_optimizer: true } };
+  let bytes = 0;
+  if (a.length) v.reference_images = a.map((x, i) => {
+    const info = sdk.image.info(i), mime = info?.mime ?? x.mime, size = info?.size ?? x.size;
+    if (mime && !['image/png', 'image/jpeg', 'image/webp'].includes(mime))
+      throw Error('参考图须为 PNG、JPEG 或 WebP');
+    if (Number.isFinite(size) && size > 0) bytes += size;
+    if (bytes > 36 * 1024 * 1024) throw Error('参考图总大小不得超过 36 MiB');
+    return { url: sdk.upload(i) };
+  });
   return v;
 }
 /** 合并原图和蒙版以提交局部重绘。 */
@@ -35,6 +78,7 @@ function h3ImageEdit(b, p, sdk) {
   return {
     prompt,
     ...sizing,
+    ...h3ImageOptions(b),
     use_context_ir: true,
     reference_images: [{ url: sdk.image.compositeMask(i, j, { color: '#FF0000' }) }],
   };
@@ -106,7 +150,16 @@ function h3Video(op, b, a, p, sdk) {
   const ref = op === 'video.reference',
     key = op === 'video.keyframes',
     single = op === 'video.imageToVideo',
-    duration = b.duration ?? 5;
+    duration = b.duration ?? 5,
+    resolution = pick(b.resolution, '768P', ['480P', '768P', '1080P'], '分辨率'),
+    maxDuration = resolution === '1080P' ? 15 : 30;
+  if (!Number.isInteger(duration) || duration < 4 || duration > maxDuration)
+    throw Error(`H3 ${resolution} 时长须为 4～${maxDuration} 整秒`);
+  const optimizer = pick(b.optimizer ?? b['extra.optimizer'], 'default', ['default', 'off', 'primary', 'auxiliary'], '提示词改写');
+  const rewrite = {};
+  if (optimizer === 'off') rewrite.use_context_ir = false;
+  if (optimizer === 'primary') rewrite.use_context_ir = true;
+  if (optimizer === 'auxiliary') rewrite.extensions = { h3: { use_auxiliary_optimizer: true } };
   const count = ref
     ? a.length >= 1 && a.length <= 12
     : key
@@ -116,15 +169,11 @@ function h3Video(op, b, a, p, sdk) {
         : op === 'video.generate' && a.length === 0;
   if (
     !count ||
-    !Number.isInteger(duration) ||
-    duration < 4 ||
-    duration > 15 ||
     [...p].length > 20000 ||
     (!p && !a.length)
   )
-    throw Error('H3 输入数量、提示词或时长无效');
-  const ratio = pick(b.ratio, key || single ? 'adaptive' : '16:9', H3V, '画幅'),
-    resolution = pick(b.resolution, '768P', ['480P', '768P', '1080P'], '分辨率');
+    throw Error('H3 输入数量或提示词无效');
+  const ratio = pick(b.ratio, key || single ? 'adaptive' : '16:9', H3V, '画幅');
   const counts = { image: 0, video: 0, audio: 0 },
     caps = { image: 9, video: 3, audio: 3 },
     seen = new Set();
@@ -156,6 +205,7 @@ function h3Video(op, b, a, p, sdk) {
     resolution,
     ratio,
     mute_audio: (b.mute_audio ?? b.sound) === false,
+    ...rewrite,
   };
 }
 const ANGLES = 'Qwen-Image-Edit-2511-Angles';
@@ -216,10 +266,11 @@ export function request(input, sdk) {
       a.some((x) => media(x) && media(x) !== 'image')
     )
       throw Error('提示词或参考图不合规');
-    const aspect_ratio = pick(b.aspect_ratio ?? b.ratio, '1:1', q ? QWEN : H3I, '画幅'),
-      resolution = pick(b.resolution, '1K', q ? ['1K', '2K'] : ['1K', '2K', '4K'], '分辨率');
-    const v = { prompt: p, resolution, aspect_ratio };
-    if (q) v.model = m;
+    if (m === 'MiniMax-H3-Image') return send(h3ImageGenerate(b, a, p, sdk));
+    if (!q) throw Error('未接入的生图型号');
+    const aspect_ratio = pick(b.aspect_ratio ?? b.ratio, '1:1', QWEN, '画幅'),
+      resolution = pick(b.resolution, '1K', ['1K', '2K'], '分辨率');
+    const v = { prompt: p, resolution, aspect_ratio, model: m };
     if (a.length) v.reference_images = a.map((_, i) => ({ url: sdk.upload(i) }));
     return send(v);
   }

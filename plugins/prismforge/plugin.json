@@ -1,7 +1,9 @@
 {
   "packageId": "custom.provider-6180b1b6-3",
   "contract": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
+  "minAppVersion": "0.1.0-preview.1",
+  "description": "支持图像、多角度、视频、数字人和超分辨率，需自备网关地址。",
   "title": "PrismForge",
   "environment": "matrix.host/1",
   "kind": "provider",
@@ -97,26 +99,72 @@
           "operationId": "image.generate",
           "fields": [
             "ratio",
-            "resolution"
+            "resolution",
+            "negative",
+            "extra.seed",
+            "extra.optimizer"
+          ],
+          "inputs": [
+            {
+              "key": "reference",
+              "label": "参考图",
+              "min": 0,
+              "max": 16,
+              "type": "asset",
+              "kinds": [
+                "image"
+              ]
+            }
           ],
           "form": [
             {
               "key": "ratio",
-              "control": "radio",
-              "label": "图片比例",
+              "control": "ratio",
+              "label": "固定画幅",
+              "group": "输出尺寸",
               "span": 2
             },
             {
               "key": "resolution",
               "control": "segmented",
-              "label": "分辨率"
+              "label": "固定分辨率",
+              "group": "输出尺寸"
+            },
+            {
+              "key": "negative",
+              "control": "textarea",
+              "label": "负面提示词（可选）",
+              "group": "高级参数",
+              "span": 2
+            },
+            {
+              "key": "extra.seed",
+              "control": "input",
+              "label": "种子（留空随机）",
+              "group": "高级参数"
+            },
+            {
+              "key": "extra.optimizer",
+              "control": "select",
+              "label": "提示词改写",
+              "group": "高级参数",
+              "labels": {
+                "default": "随网关配置",
+                "off": "关闭",
+                "primary": "主改写模型",
+                "auxiliary": "辅助改写模型"
+              }
             }
           ],
           "options": {
             "ratio": [
+              "16:9",
+              "9:16",
               "1:1",
+              "4:3",
+              "3:4",
               "3:2",
-              "16:9"
+              "2:3"
             ],
             "resolution": [
               "1K",
@@ -128,18 +176,53 @@
             "ratio": "1:1",
             "resolution": "1K"
           },
+          "extra": [
+            {
+              "key": "extra.seed",
+              "label": "种子",
+              "type": "text",
+              "limit": 10,
+              "initial": "",
+              "placeholder": "0～4294967295；留空随机"
+            },
+            {
+              "key": "extra.optimizer",
+              "label": "提示词改写",
+              "type": "choice",
+              "options": [
+                "default",
+                "off",
+                "primary",
+                "auxiliary"
+              ],
+              "initial": "default"
+            }
+          ],
           "maxReferences": 16
         },
         {
           "operationId": "image.edit",
           "fields": [
-            "resolution"
+            "resolution",
+            "negative",
+            "extra.seed"
           ],
           "form": [
             {
               "key": "resolution",
               "control": "segmented",
               "label": "分辨率"
+            },
+            {
+              "key": "negative",
+              "control": "textarea",
+              "label": "负面提示词",
+              "span": 2
+            },
+            {
+              "key": "extra.seed",
+              "control": "input",
+              "label": "种子（留空随机）"
             }
           ],
           "options": {
@@ -152,6 +235,16 @@
           "defaults": {
             "resolution": "1K"
           },
+          "extra": [
+            {
+              "key": "extra.seed",
+              "label": "种子",
+              "type": "text",
+              "limit": 10,
+              "initial": "",
+              "placeholder": "0～4294967295；留空随机"
+            }
+          ],
           "mask": true
         }
       ],
@@ -172,7 +265,10 @@
         "inputs": "inputs",
         "parameters": {
           "ratio": "aspect_ratio",
-          "resolution": "resolution"
+          "resolution": "resolution",
+          "negative": "negative_prompt",
+          "extra.seed": "seed",
+          "extra.optimizer": "optimizer"
         }
       },
       "response": {
@@ -197,7 +293,8 @@
             "ratio",
             "resolution",
             "duration",
-            "sound"
+            "sound",
+            "extra.optimizer"
           ],
           "form": [
             {
@@ -217,13 +314,24 @@
               "label": "时长",
               "unit": "s",
               "min": 4,
-              "max": 15,
+              "max": 30,
               "step": 1
             },
             {
               "key": "sound",
               "control": "switch",
               "label": "保留声音"
+            },
+            {
+              "key": "extra.optimizer",
+              "control": "select",
+              "label": "提示词改写",
+              "labels": {
+                "default": "随网关配置",
+                "off": "关闭",
+                "primary": "启用改写",
+                "auxiliary": "辅助改写模型"
+              }
             }
           ],
           "options": {
@@ -246,7 +354,179 @@
             "resolution": "768P",
             "duration": 5,
             "sound": true
-          }
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "resolution": "480P",
+              "duration": 16
+            },
+            {
+              "resolution": "480P",
+              "duration": 17
+            },
+            {
+              "resolution": "480P",
+              "duration": 18
+            },
+            {
+              "resolution": "480P",
+              "duration": 19
+            },
+            {
+              "resolution": "480P",
+              "duration": 20
+            },
+            {
+              "resolution": "480P",
+              "duration": 21
+            },
+            {
+              "resolution": "480P",
+              "duration": 22
+            },
+            {
+              "resolution": "480P",
+              "duration": 23
+            },
+            {
+              "resolution": "480P",
+              "duration": 24
+            },
+            {
+              "resolution": "480P",
+              "duration": 25
+            },
+            {
+              "resolution": "480P",
+              "duration": 26
+            },
+            {
+              "resolution": "480P",
+              "duration": 27
+            },
+            {
+              "resolution": "480P",
+              "duration": 28
+            },
+            {
+              "resolution": "480P",
+              "duration": 29
+            },
+            {
+              "resolution": "480P",
+              "duration": 30
+            },
+            {
+              "resolution": "768P",
+              "duration": 16
+            },
+            {
+              "resolution": "768P",
+              "duration": 17
+            },
+            {
+              "resolution": "768P",
+              "duration": 18
+            },
+            {
+              "resolution": "768P",
+              "duration": 19
+            },
+            {
+              "resolution": "768P",
+              "duration": 20
+            },
+            {
+              "resolution": "768P",
+              "duration": 21
+            },
+            {
+              "resolution": "768P",
+              "duration": 22
+            },
+            {
+              "resolution": "768P",
+              "duration": 23
+            },
+            {
+              "resolution": "768P",
+              "duration": 24
+            },
+            {
+              "resolution": "768P",
+              "duration": 25
+            },
+            {
+              "resolution": "768P",
+              "duration": 26
+            },
+            {
+              "resolution": "768P",
+              "duration": 27
+            },
+            {
+              "resolution": "768P",
+              "duration": 28
+            },
+            {
+              "resolution": "768P",
+              "duration": 29
+            },
+            {
+              "resolution": "768P",
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizer",
+              "label": "提示词改写",
+              "type": "choice",
+              "options": [
+                "default",
+                "off",
+                "primary",
+                "auxiliary"
+              ],
+              "initial": "default"
+            }
+          ]
         },
         {
           "operationId": "video.imageToVideo",
@@ -254,7 +534,8 @@
             "ratio",
             "resolution",
             "duration",
-            "sound"
+            "sound",
+            "extra.optimizer"
           ],
           "form": [
             {
@@ -274,13 +555,24 @@
               "label": "时长",
               "unit": "s",
               "min": 4,
-              "max": 15,
+              "max": 30,
               "step": 1
             },
             {
               "key": "sound",
               "control": "switch",
               "label": "保留声音"
+            },
+            {
+              "key": "extra.optimizer",
+              "control": "select",
+              "label": "提示词改写",
+              "labels": {
+                "default": "随网关配置",
+                "off": "关闭",
+                "primary": "启用改写",
+                "auxiliary": "辅助改写模型"
+              }
             }
           ],
           "options": {
@@ -303,7 +595,179 @@
             "resolution": "768P",
             "duration": 5,
             "sound": true
-          }
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "resolution": "480P",
+              "duration": 16
+            },
+            {
+              "resolution": "480P",
+              "duration": 17
+            },
+            {
+              "resolution": "480P",
+              "duration": 18
+            },
+            {
+              "resolution": "480P",
+              "duration": 19
+            },
+            {
+              "resolution": "480P",
+              "duration": 20
+            },
+            {
+              "resolution": "480P",
+              "duration": 21
+            },
+            {
+              "resolution": "480P",
+              "duration": 22
+            },
+            {
+              "resolution": "480P",
+              "duration": 23
+            },
+            {
+              "resolution": "480P",
+              "duration": 24
+            },
+            {
+              "resolution": "480P",
+              "duration": 25
+            },
+            {
+              "resolution": "480P",
+              "duration": 26
+            },
+            {
+              "resolution": "480P",
+              "duration": 27
+            },
+            {
+              "resolution": "480P",
+              "duration": 28
+            },
+            {
+              "resolution": "480P",
+              "duration": 29
+            },
+            {
+              "resolution": "480P",
+              "duration": 30
+            },
+            {
+              "resolution": "768P",
+              "duration": 16
+            },
+            {
+              "resolution": "768P",
+              "duration": 17
+            },
+            {
+              "resolution": "768P",
+              "duration": 18
+            },
+            {
+              "resolution": "768P",
+              "duration": 19
+            },
+            {
+              "resolution": "768P",
+              "duration": 20
+            },
+            {
+              "resolution": "768P",
+              "duration": 21
+            },
+            {
+              "resolution": "768P",
+              "duration": 22
+            },
+            {
+              "resolution": "768P",
+              "duration": 23
+            },
+            {
+              "resolution": "768P",
+              "duration": 24
+            },
+            {
+              "resolution": "768P",
+              "duration": 25
+            },
+            {
+              "resolution": "768P",
+              "duration": 26
+            },
+            {
+              "resolution": "768P",
+              "duration": 27
+            },
+            {
+              "resolution": "768P",
+              "duration": 28
+            },
+            {
+              "resolution": "768P",
+              "duration": 29
+            },
+            {
+              "resolution": "768P",
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizer",
+              "label": "提示词改写",
+              "type": "choice",
+              "options": [
+                "default",
+                "off",
+                "primary",
+                "auxiliary"
+              ],
+              "initial": "default"
+            }
+          ]
         },
         {
           "operationId": "video.keyframes",
@@ -311,7 +775,8 @@
             "ratio",
             "resolution",
             "duration",
-            "sound"
+            "sound",
+            "extra.optimizer"
           ],
           "frameSets": [
             "start",
@@ -336,13 +801,24 @@
               "label": "时长",
               "unit": "s",
               "min": 4,
-              "max": 15,
+              "max": 30,
               "step": 1
             },
             {
               "key": "sound",
               "control": "switch",
               "label": "保留声音"
+            },
+            {
+              "key": "extra.optimizer",
+              "control": "select",
+              "label": "提示词改写",
+              "labels": {
+                "default": "随网关配置",
+                "off": "关闭",
+                "primary": "启用改写",
+                "auxiliary": "辅助改写模型"
+              }
             }
           ],
           "options": {
@@ -365,7 +841,179 @@
             "resolution": "768P",
             "duration": 5,
             "sound": true
-          }
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "resolution": "480P",
+              "duration": 16
+            },
+            {
+              "resolution": "480P",
+              "duration": 17
+            },
+            {
+              "resolution": "480P",
+              "duration": 18
+            },
+            {
+              "resolution": "480P",
+              "duration": 19
+            },
+            {
+              "resolution": "480P",
+              "duration": 20
+            },
+            {
+              "resolution": "480P",
+              "duration": 21
+            },
+            {
+              "resolution": "480P",
+              "duration": 22
+            },
+            {
+              "resolution": "480P",
+              "duration": 23
+            },
+            {
+              "resolution": "480P",
+              "duration": 24
+            },
+            {
+              "resolution": "480P",
+              "duration": 25
+            },
+            {
+              "resolution": "480P",
+              "duration": 26
+            },
+            {
+              "resolution": "480P",
+              "duration": 27
+            },
+            {
+              "resolution": "480P",
+              "duration": 28
+            },
+            {
+              "resolution": "480P",
+              "duration": 29
+            },
+            {
+              "resolution": "480P",
+              "duration": 30
+            },
+            {
+              "resolution": "768P",
+              "duration": 16
+            },
+            {
+              "resolution": "768P",
+              "duration": 17
+            },
+            {
+              "resolution": "768P",
+              "duration": 18
+            },
+            {
+              "resolution": "768P",
+              "duration": 19
+            },
+            {
+              "resolution": "768P",
+              "duration": 20
+            },
+            {
+              "resolution": "768P",
+              "duration": 21
+            },
+            {
+              "resolution": "768P",
+              "duration": 22
+            },
+            {
+              "resolution": "768P",
+              "duration": 23
+            },
+            {
+              "resolution": "768P",
+              "duration": 24
+            },
+            {
+              "resolution": "768P",
+              "duration": 25
+            },
+            {
+              "resolution": "768P",
+              "duration": 26
+            },
+            {
+              "resolution": "768P",
+              "duration": 27
+            },
+            {
+              "resolution": "768P",
+              "duration": 28
+            },
+            {
+              "resolution": "768P",
+              "duration": 29
+            },
+            {
+              "resolution": "768P",
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizer",
+              "label": "提示词改写",
+              "type": "choice",
+              "options": [
+                "default",
+                "off",
+                "primary",
+                "auxiliary"
+              ],
+              "initial": "default"
+            }
+          ]
         },
         {
           "operationId": "video.reference",
@@ -373,7 +1021,8 @@
             "ratio",
             "resolution",
             "duration",
-            "sound"
+            "sound",
+            "extra.optimizer"
           ],
           "inputs": [
             {
@@ -407,13 +1056,24 @@
               "label": "时长",
               "unit": "s",
               "min": 4,
-              "max": 15,
+              "max": 30,
               "step": 1
             },
             {
               "key": "sound",
               "control": "switch",
               "label": "保留声音"
+            },
+            {
+              "key": "extra.optimizer",
+              "control": "select",
+              "label": "提示词改写",
+              "labels": {
+                "default": "随网关配置",
+                "off": "关闭",
+                "primary": "启用改写",
+                "auxiliary": "辅助改写模型"
+              }
             }
           ],
           "options": {
@@ -437,6 +1097,178 @@
             "duration": 5,
             "sound": true
           },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "resolution": "480P",
+              "duration": 16
+            },
+            {
+              "resolution": "480P",
+              "duration": 17
+            },
+            {
+              "resolution": "480P",
+              "duration": 18
+            },
+            {
+              "resolution": "480P",
+              "duration": 19
+            },
+            {
+              "resolution": "480P",
+              "duration": 20
+            },
+            {
+              "resolution": "480P",
+              "duration": 21
+            },
+            {
+              "resolution": "480P",
+              "duration": 22
+            },
+            {
+              "resolution": "480P",
+              "duration": 23
+            },
+            {
+              "resolution": "480P",
+              "duration": 24
+            },
+            {
+              "resolution": "480P",
+              "duration": 25
+            },
+            {
+              "resolution": "480P",
+              "duration": 26
+            },
+            {
+              "resolution": "480P",
+              "duration": 27
+            },
+            {
+              "resolution": "480P",
+              "duration": 28
+            },
+            {
+              "resolution": "480P",
+              "duration": 29
+            },
+            {
+              "resolution": "480P",
+              "duration": 30
+            },
+            {
+              "resolution": "768P",
+              "duration": 16
+            },
+            {
+              "resolution": "768P",
+              "duration": 17
+            },
+            {
+              "resolution": "768P",
+              "duration": 18
+            },
+            {
+              "resolution": "768P",
+              "duration": 19
+            },
+            {
+              "resolution": "768P",
+              "duration": 20
+            },
+            {
+              "resolution": "768P",
+              "duration": 21
+            },
+            {
+              "resolution": "768P",
+              "duration": 22
+            },
+            {
+              "resolution": "768P",
+              "duration": 23
+            },
+            {
+              "resolution": "768P",
+              "duration": 24
+            },
+            {
+              "resolution": "768P",
+              "duration": 25
+            },
+            {
+              "resolution": "768P",
+              "duration": 26
+            },
+            {
+              "resolution": "768P",
+              "duration": 27
+            },
+            {
+              "resolution": "768P",
+              "duration": 28
+            },
+            {
+              "resolution": "768P",
+              "duration": 29
+            },
+            {
+              "resolution": "768P",
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizer",
+              "label": "提示词改写",
+              "type": "choice",
+              "options": [
+                "default",
+                "off",
+                "primary",
+                "auxiliary"
+              ],
+              "initial": "default"
+            }
+          ],
           "maxReferences": 12
         }
       ],
@@ -460,7 +1292,8 @@
           "ratio": "ratio",
           "resolution": "resolution",
           "duration": "duration",
-          "sound": "mute_audio"
+          "sound": "mute_audio",
+          "extra.optimizer": "optimizer"
         }
       },
       "response": {
@@ -934,7 +1767,5 @@
         "mime": "mime"
       }
     }
-  ],
-  "minAppVersion": "0.1.0-preview.1",
-  "description": "支持图像、多角度、视频、数字人和超分辨率，需自备网关地址。"
+  ]
 }

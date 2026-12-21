@@ -1,0 +1,940 @@
+{
+  "packageId": "custom.provider-6180b1b6-3",
+  "contract": 1,
+  "version": "1.0.0",
+  "title": "PrismForge",
+  "environment": "matrix.host/1",
+  "kind": "provider",
+  "auth": "bearer",
+  "modelNames": {
+    "InfiniteTalk-Single": "InfiniteTalk 单人对话",
+    "InfiniteTalk-Multi": "InfiniteTalk 多人对话"
+  },
+  "output": "image",
+  "models": [
+    "Qwen-Image-2.1"
+  ],
+  "capabilities": [
+    {
+      "operationId": "image.generate",
+      "fields": [
+        "ratio",
+        "resolution"
+      ],
+      "form": [
+        {
+          "key": "ratio",
+          "control": "radio",
+          "label": "图片比例",
+          "span": 2
+        },
+        {
+          "key": "resolution",
+          "control": "segmented",
+          "label": "分辨率"
+        }
+      ],
+      "options": {
+        "ratio": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "16:9",
+          "9:16"
+        ],
+        "resolution": [
+          "1K",
+          "2K"
+        ]
+      },
+      "defaults": {
+        "ratio": "1:1",
+        "resolution": "1K"
+      },
+      "maxReferences": 10
+    }
+  ],
+  "perCall": 1,
+  "permissions": {
+    "submit": "/v1/models/qwen-image/images",
+    "query": "/v1/models/qwen-image/images",
+    "cancel": "/v1/models/qwen-image/images",
+    "sameOrigin": true,
+    "downloadOrigins": []
+  },
+  "structured": true,
+  "payload": "mapped",
+  "encoding": "inline",
+  "request": {
+    "model": "model",
+    "prompt": "prompt",
+    "operation": "operation",
+    "inputs": "inputs",
+    "parameters": {
+      "ratio": "aspect_ratio",
+      "resolution": "resolution"
+    }
+  },
+  "response": {
+    "id": "task",
+    "state": "status",
+    "cancelled": "cancelled",
+    "outputs": "files",
+    "index": "index",
+    "url": "url",
+    "mime": "mime"
+  },
+  "routes": [
+    {
+      "output": "image",
+      "models": [
+        "MiniMax-H3-Image"
+      ],
+      "capabilities": [
+        {
+          "operationId": "image.generate",
+          "fields": [
+            "ratio",
+            "resolution"
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "radio",
+              "label": "图片比例",
+              "span": 2
+            },
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "1:1",
+              "3:2",
+              "16:9"
+            ],
+            "resolution": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          },
+          "defaults": {
+            "ratio": "1:1",
+            "resolution": "1K"
+          },
+          "maxReferences": 16
+        },
+        {
+          "operationId": "image.edit",
+          "fields": [
+            "resolution"
+          ],
+          "form": [
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          },
+          "defaults": {
+            "resolution": "1K"
+          },
+          "mask": true
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/minimax-h3-image/images",
+        "query": "/v1/models/minimax-h3-image/images",
+        "cancel": "/v1/models/minimax-h3-image/images",
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "ratio": "aspect_ratio",
+          "resolution": "resolution"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "MiniMax-H3"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.generate",
+          "fields": [
+            "ratio",
+            "resolution",
+            "duration",
+            "sound"
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "画幅",
+              "span": 2
+            },
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            },
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "时长",
+              "unit": "s",
+              "min": 4,
+              "max": 15,
+              "step": 1
+            },
+            {
+              "key": "sound",
+              "control": "switch",
+              "label": "保留声音"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "defaults": {
+            "ratio": "16:9",
+            "resolution": "768P",
+            "duration": 5,
+            "sound": true
+          }
+        },
+        {
+          "operationId": "video.imageToVideo",
+          "fields": [
+            "ratio",
+            "resolution",
+            "duration",
+            "sound"
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "画幅",
+              "span": 2
+            },
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            },
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "时长",
+              "unit": "s",
+              "min": 4,
+              "max": 15,
+              "step": 1
+            },
+            {
+              "key": "sound",
+              "control": "switch",
+              "label": "保留声音"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "defaults": {
+            "ratio": "16:9",
+            "resolution": "768P",
+            "duration": 5,
+            "sound": true
+          }
+        },
+        {
+          "operationId": "video.keyframes",
+          "fields": [
+            "ratio",
+            "resolution",
+            "duration",
+            "sound"
+          ],
+          "frameSets": [
+            "start",
+            "end",
+            "pair"
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "画幅",
+              "span": 2
+            },
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            },
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "时长",
+              "unit": "s",
+              "min": 4,
+              "max": 15,
+              "step": 1
+            },
+            {
+              "key": "sound",
+              "control": "switch",
+              "label": "保留声音"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "defaults": {
+            "ratio": "16:9",
+            "resolution": "768P",
+            "duration": 5,
+            "sound": true
+          }
+        },
+        {
+          "operationId": "video.reference",
+          "fields": [
+            "ratio",
+            "resolution",
+            "duration",
+            "sound"
+          ],
+          "inputs": [
+            {
+              "key": "reference",
+              "label": "参考素材",
+              "min": 1,
+              "max": 12,
+              "type": "asset",
+              "kinds": [
+                "image",
+                "video",
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "画幅",
+              "span": 2
+            },
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            },
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "时长",
+              "unit": "s",
+              "min": 4,
+              "max": 15,
+              "step": 1
+            },
+            {
+              "key": "sound",
+              "control": "switch",
+              "label": "保留声音"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "defaults": {
+            "ratio": "16:9",
+            "resolution": "768P",
+            "duration": 5,
+            "sound": true
+          },
+          "maxReferences": 12
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/h3/videos",
+        "query": "/v1/models/h3/videos",
+        "cancel": "/v1/models/h3/videos",
+        "sameOrigin": true,
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "ratio": "ratio",
+          "resolution": "resolution",
+          "duration": "duration",
+          "sound": "mute_audio"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "LongCat-Video-Avatar-1.6"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.reference",
+          "fields": [
+            "resolution"
+          ],
+          "inputs": [
+            {
+              "key": "source",
+              "label": "人物图",
+              "min": 1,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "image"
+              ]
+            },
+            {
+              "key": "audio",
+              "label": "驱动音频",
+              "min": 1,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "resolution": "480p"
+          },
+          "maxReferences": 2
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/longcat-video-avatar/videos",
+        "query": "/v1/models/longcat-video-avatar/videos",
+        "cancel": "/v1/models/longcat-video-avatar/videos",
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "resolution": "resolution"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "InfiniteTalk-Single"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.reference",
+          "fields": [
+            "resolution"
+          ],
+          "inputs": [
+            {
+              "key": "source",
+              "label": "参考画面",
+              "min": 1,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "image",
+                "video"
+              ]
+            },
+            {
+              "key": "audio",
+              "label": "单人驱动音频",
+              "min": 1,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "resolution": "480p"
+          },
+          "maxReferences": 2
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/infinitetalk/videos",
+        "query": "/v1/models/infinitetalk/videos",
+        "cancel": "/v1/models/infinitetalk/videos",
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "resolution": "resolution"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "InfiniteTalk-Multi"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.reference",
+          "fields": [
+            "resolution"
+          ],
+          "inputs": [
+            {
+              "key": "source",
+              "label": "参考画面",
+              "min": 1,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "image",
+                "video"
+              ]
+            },
+            {
+              "key": "participants",
+              "label": "多人对话音轨",
+              "min": 2,
+              "max": 8,
+              "type": "group",
+              "kind": "audio",
+              "mask": {
+                "type": "mask",
+                "source": "source",
+                "requiredFrom": 3
+              }
+            }
+          ],
+          "form": [
+            {
+              "key": "resolution",
+              "control": "segmented",
+              "label": "分辨率"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "resolution": "480p"
+          },
+          "maxReferences": 9
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/infinitetalk/videos",
+        "query": "/v1/models/infinitetalk/videos",
+        "cancel": "/v1/models/infinitetalk/videos",
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "resolution": "resolution"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "RelayVSR"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.upscale",
+          "fields": [],
+          "form": []
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/relayvsr/upscale",
+        "query": "/v1/models/relayvsr/upscale",
+        "cancel": "/v1/models/relayvsr/upscale",
+        "sameOrigin": true,
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "multipart",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {}
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "image",
+      "models": [
+        "Qwen-Image-Edit-2511-Angles"
+      ],
+      "capabilities": [
+        {
+          "operationId": "image.angle",
+          "fields": [
+            "azimuth",
+            "elevation",
+            "zoom"
+          ],
+          "form": [
+            {
+              "key": "azimuth",
+              "control": "number",
+              "label": "水平角度",
+              "unit": "°",
+              "min": 0,
+              "max": 360,
+              "step": 0.1
+            },
+            {
+              "key": "elevation",
+              "control": "number",
+              "label": "俯仰角度",
+              "unit": "°",
+              "min": -30,
+              "max": 90,
+              "step": 0.1
+            },
+            {
+              "key": "zoom",
+              "control": "number",
+              "label": "景别",
+              "unit": "%",
+              "min": 0,
+              "max": 100,
+              "step": 0.1
+            }
+          ],
+          "defaults": {
+            "azimuth": 0,
+            "elevation": 0,
+            "zoom": 50
+          },
+          "additionalPrompt": true
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/qwen-image-edit-2511-angles/images",
+        "query": "/v1/models/qwen-image-edit-2511-angles/images",
+        "cancel": "/v1/models/qwen-image-edit-2511-angles/images",
+        "sameOrigin": true,
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "additional_prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "azimuth": "horizontal_angle",
+          "elevation": "vertical_angle",
+          "zoom": "zoom"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "image",
+      "models": [
+        "SeedVR2-7B"
+      ],
+      "capabilities": [
+        {
+          "operationId": "image.upscale",
+          "fields": [
+            "scale"
+          ],
+          "form": [
+            {
+              "key": "scale",
+              "control": "select",
+              "label": "放大倍数",
+              "summary": 1
+            }
+          ]
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/seedvr2_7b/upscale",
+        "query": "/v1/models/seedvr2_7b/upscale",
+        "cancel": "/v1/models/seedvr2_7b/upscale",
+        "sameOrigin": true,
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "multipart",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "scale": "scale"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "SeedVR2-7B"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.upscale",
+          "fields": [],
+          "form": []
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/v1/models/seedvr2_7b/upscale",
+        "query": "/v1/models/seedvr2_7b/upscale",
+        "cancel": "/v1/models/seedvr2_7b/upscale",
+        "sameOrigin": true,
+        "downloadOrigins": []
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "multipart",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {}
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "cancelled": "cancelled",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    }
+  ],
+  "minAppVersion": "0.1.0-preview.1",
+  "description": "支持图像、多角度、视频、数字人和超分辨率，需自备网关地址。"
+}

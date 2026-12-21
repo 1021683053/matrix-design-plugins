@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { build } from '../scripts/build.mjs';
 import { unpack } from '../scripts/unpack.mjs';
@@ -11,10 +20,28 @@ import { digest, pack } from '../scripts/package.mjs';
 function workspace(t) {
   const root = mkdtempSync(join(tmpdir(), 'matrix-plugins-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const folder = join(root, 'plugins/shot-pair');
-  cpSync(new URL('../plugins/shot-pair/', import.meta.url), folder, { recursive: true });
+  const folder = join(root, 'plugins/demo');
+  mkdirSync(join(folder, 'tests'), { recursive: true });
   const file = join(folder, 'plugin.json');
-  const header = JSON.parse(readFileSync(file, 'utf8'));
+  const header = {
+    packageId: 'custom.test-example',
+    contract: 1,
+    version: '1.0.0',
+    minAppVersion: '0.1.0-preview.1',
+    environment: 'matrix.host/1',
+    kind: 'extension',
+    title: '测试插件',
+  };
+  writeFileSync(file, JSON.stringify(header));
+  writeFileSync(join(folder, 'README.md'), '测试用扩展。');
+  writeFileSync(
+    join(folder, 'index.ts'),
+    '/** 提供语法验证样例。 */\nexport default function register(extension: Extension) { extension.registerAction({}); }',
+  );
+  writeFileSync(
+    join(folder, 'tests/examples.json'),
+    JSON.stringify([{ actionId: 'test', at: 'node.toolbar', kind: 'image', expect: [] }]),
+  );
   return {
     root,
     folder,
@@ -100,16 +127,63 @@ test('兼容供应商可无脚本，多路由供应商的样例按声明顺序�
   assert.equal(value.routes[0].tests.complete.result, 'b');
 });
 
-test('分享包还原后可以重新构建，拒绝覆盖已有目录、篡改源码和私有备份', (t) => {
+test('分享包还原后可以重新构建，重复导入无变化，拒绝篡改源码和私有备份', (t) => {
   const { root, folder } = workspace(t);
   const { data } = pack(folder);
-  assert.throws(() => unpack(root, data), { code: 'EEXIST' });
+  assert.equal(unpack(root, data), folder);
   rmSync(folder, { recursive: true });
   const invalid = JSON.parse(data);
   invalid.content.format = 'backup';
   invalid.checksum = digest(JSON.stringify(invalid.content));
   assert.throws(() => unpack(root, JSON.stringify(invalid)), /备份/);
-  assert.throws(() => unpack(root, data.replace('双镜头', '其他')), /校验/);
+  assert.throws(() => unpack(root, data.replace('测试插件', '其他')), /校验/);
   const restored = unpack(root, data);
   assert.equal(pack(restored).data, data);
+});
+
+test('同标识按实际目录更新，拒绝降级、同版改写和无效入口，保留原件', (t) => {
+  const { root, folder } = workspace(t);
+  const other = workspace(t);
+  const original = pack(folder);
+  other.edit({ title: '修改但未升级' });
+  assert.throws(() => unpack(root, pack(other.folder).data), /提高插件版本/);
+  assert.equal(pack(folder).data, original.data);
+  other.edit({
+    kind: 'provider',
+    adapter: 'openai.image',
+    version: '2.0.0',
+    models: ['example'],
+    capabilities: [{}],
+  });
+  const wrongKind = JSON.parse(original.data);
+  const provider = JSON.parse(readFileSync(join(other.folder, 'plugin.json'), 'utf8'));
+  wrongKind.content.source = 'export default ' + JSON.stringify(provider) + ' as const;';
+  wrongKind.content.digest = digest(wrongKind.content.source);
+  wrongKind.checksum = digest(JSON.stringify(wrongKind.content));
+  assert.throws(() => unpack(root, JSON.stringify(wrongKind)), /更换类型/);
+  other.edit({ version: '2.0.0' });
+  rmSync(join(other.folder, 'README.md'));
+  const updated = pack(other.folder);
+  assert.equal(unpack(root, updated.data), folder);
+  assert.equal(pack(folder).data, updated.data);
+  assert.throws(() => unpack(root, original.data), /提高插件版本/);
+  const broken = JSON.parse(updated.data);
+  broken.content.source = broken.content.source
+    .replace('2.0.0', '3.0.0')
+    .replace('function register', 'function !');
+  broken.content.digest = digest(broken.content.source);
+  broken.checksum = digest(JSON.stringify(broken.content));
+  assert.throws(() => unpack(root, JSON.stringify(broken)), /语法|Unexpected|Expected/);
+  assert.equal(pack(folder).data, updated.data);
+});
+
+test('所有上架插件的分享包都能独立还原并逐字节重新构建', (t) => {
+  const { root, folder } = workspace(t);
+  rmSync(folder, { recursive: true });
+  const plugins = new URL('../plugins/', import.meta.url);
+  for (const name of readdirSync(plugins)) {
+    if (name === '.DS_Store') continue;
+    const { data } = pack(fileURLToPath(new URL(name + '/', plugins)));
+    assert.equal(pack(unpack(root, data)).data, data);
+  }
 });

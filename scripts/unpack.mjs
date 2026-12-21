@@ -1,15 +1,25 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { digest } from './package.mjs';
+import { checkVersion } from './build.mjs';
+import { digest, pack } from './package.mjs';
 
-/** 只还原指定的分享字段，不加载或执行插件代码，也不写入已有目录。 */
-export function unpack(root, data, minimum) {
+/** 只还原指定的分享字段，校验期间不加载或执行插件代码。 */
+function extract(folder, data, minimum) {
   const { content, checksum } = JSON.parse(data);
   assert(
     content?.schema === 1 && content.format === 'share' && !Object.hasOwn(content, 'history'),
-    '只接受「导出插件」生成的分享包，维护备份不能投稿',
+    '只接受「导出插件」生成的分享包，不能发布维护备份',
   );
   assert.equal(checksum, digest(JSON.stringify(content)), '分享包校验失败');
   assert.equal(content.digest, digest(content.source), '源码校验失败');
@@ -38,7 +48,6 @@ export function unpack(root, data, minimum) {
       ['js', 'ts'].includes(script.language) && typeof script.source === 'string',
       '入口格式无效',
     );
-  const folder = join(root, 'plugins', header.packageId.slice(7).replaceAll('.', '-'));
   mkdirSync(folder);
   writeFileSync(join(folder, 'plugin.json'), JSON.stringify(header, null, 2) + '\n');
   if (readme) writeFileSync(join(folder, 'README.md'), readme);
@@ -47,7 +56,57 @@ export function unpack(root, data, minimum) {
     mkdirSync(join(folder, 'tests'));
     writeFileSync(join(folder, 'tests/examples.json'), JSON.stringify(samples, null, 2) + '\n');
   }
-  return folder;
+  return pack(folder).entry;
+}
+
+/** 按清单身份定位插件，允许仓库目录使用可读名称。禁止穿过符号链接或覆盖同名目录。 */
+export function unpack(root, data, minimum) {
+  const plugins = join(root, 'plugins');
+  assert(lstatSync(plugins).isDirectory(), '插件根目录无效');
+  const temp = mkdtempSync(join(root, '.unpack-'));
+  const staged = join(temp, 'new');
+  const backup = join(temp, 'previous');
+  let moved = false;
+  try {
+    const entry = extract(staged, data, minimum);
+    let current;
+    const names = readdirSync(plugins, { withFileTypes: true });
+    for (const dir of names) {
+      if (dir.name === '.DS_Store') continue;
+      assert(dir.isDirectory(), '插件目录无效');
+      const folder = join(plugins, dir.name);
+      const file = join(folder, 'plugin.json');
+      assert(lstatSync(file).isFile(), '插件清单无效');
+      if (JSON.parse(readFileSync(file, 'utf8')).packageId !== entry.packageId) continue;
+      assert(!current, '重复的插件标识 ' + entry.packageId);
+      current = folder;
+    }
+    const name = entry.packageId.slice(7).replaceAll('.', '-');
+    const target = current ?? join(plugins, name);
+    if (current) {
+      const previous = pack(current).entry;
+      checkVersion(entry, previous);
+      if (entry.sha256 === previous.sha256) return current;
+      renameSync(current, backup);
+      moved = true;
+    } else {
+      assert(!names.some((dir) => dir.name.toLowerCase() === name), '目标目录已被其他插件使用');
+    }
+    try {
+      renameSync(staged, target);
+      moved = false;
+    } catch (error) {
+      if (moved) {
+        renameSync(backup, target);
+        moved = false;
+      }
+      throw error;
+    }
+    return target;
+  } finally {
+    // 若操作系统连还原也拒绝，保留原目录供恢复。
+    if (!moved) rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pack } from './package.mjs';
 
 /** 同一插件只允许按三段数字递增，同版本内容变化会导致客户端无法判断更新。 */
-function checkVersion(current, previous) {
+export function checkVersion(current, previous) {
   if (!previous) return;
   assert.equal(current.kind, previous.kind, '已发布的插件不能更换类型');
   const old = previous.version.split('.').map(Number);

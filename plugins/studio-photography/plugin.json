@@ -1,0 +1,10 @@
+{
+  "packageId": "custom.extension-8693ef14-a",
+  "contract": 1,
+  "version": "1.0.0",
+  "description": "创建九类人像修图草稿，支持本地抠图和人物换景。",
+  "title": "影楼摄影",
+  "environment": "matrix.host/1",
+  "kind": "extension",
+  "minAppVersion": "0.1.0-preview.1"
+}

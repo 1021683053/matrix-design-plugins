@@ -1,0 +1,132 @@
+[
+  {
+    "upload": {
+      "reference": {
+        "asset_id": "example-asset"
+      }
+    },
+    "pending": {
+      "task_id": "qwen-example"
+    },
+    "complete": {
+      "task": {
+        "task_id": "qwen-example",
+        "status": "succeeded",
+        "output_url": "https://example.com/generated/output.png"
+      }
+    }
+  },
+  {
+    "upload": {
+      "reference": {
+        "asset_id": "example-asset"
+      }
+    },
+    "pending": {
+      "task_id": "h3-example"
+    },
+    "complete": {
+      "task": {
+        "task_id": "h3-example",
+        "status": "succeeded",
+        "output_url": "https://example.com/generated/output.png"
+      }
+    }
+  },
+  {
+    "upload": {
+      "reference": {
+        "asset_id": "example-asset"
+      }
+    },
+    "pending": {
+      "task_id": "seedream-example"
+    },
+    "complete": {
+      "task": {
+        "task_id": "seedream-example",
+        "status": "succeeded",
+        "output_url": "https://example.com/generated/output.png"
+      }
+    }
+  },
+  {
+    "pending": {
+      "task_id": "video-example"
+    },
+    "complete": {
+      "task": {
+        "id": "video-example",
+        "status": "succeeded",
+        "content": {
+          "url": "https://example.com/generated-video.mp4"
+        }
+      }
+    }
+  },
+  {
+    "upload": {
+      "asset": {
+        "asset_id": "idx25-asset"
+      }
+    },
+    "pending": {
+      "task_id": "idx25-demo",
+      "billable_characters": 2,
+      "point_cost": 0.06,
+      "point_status": "reserved"
+    },
+    "complete": {
+      "task": {
+        "task_id": "idx25-demo",
+        "status": "succeeded",
+        "output_url": "https://example.com/generated/idx25.wav"
+      }
+    }
+  },
+  {
+    "upload": {
+      "asset": {
+        "asset_id": "idx2-asset"
+      }
+    },
+    "pending": {
+      "task_id": "idx2-demo",
+      "point_status": "reserved"
+    },
+    "complete": {
+      "task": {
+        "task_id": "idx2-demo",
+        "model": "indextts2",
+        "status": "succeeded",
+        "output_url": "https://example.com/generated/idx2.wav"
+      }
+    }
+  },
+  {
+    "upload": {
+      "asset": {
+        "asset_id": "seed-audio-asset"
+      }
+    },
+    "pending": {
+      "task_id": "seed-audio-demo",
+      "point_status": "reserved",
+      "billable_characters": null
+    },
+    "complete": {
+      "task": {
+        "task_id": "seed-audio-demo",
+        "status": "succeeded",
+        "outputs": [
+          {
+            "kind": "audio",
+            "format": "mp3",
+            "url": "https://example.com/generated/seed.mp3",
+            "size": 102400
+          }
+        ]
+      }
+    }
+  }
+]

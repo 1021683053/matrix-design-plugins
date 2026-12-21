@@ -1,0 +1,202 @@
+[
+  {
+    "pending": {
+      "task_id": "qwen"
+    },
+    "complete": {
+      "task": {
+        "id": "qwen",
+        "modality": "image",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/qwen.png"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "qwen",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "h3i"
+    },
+    "complete": {
+      "task": {
+        "id": "h3i",
+        "modality": "image",
+        "status": "succeeded",
+        "content": {
+          "url": "https://example.com/h3i.png"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "h3i",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "h3"
+    },
+    "complete": {
+      "task": {
+        "id": "h3",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/h3.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "h3",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "lc"
+    },
+    "complete": {
+      "task": {
+        "id": "lc",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "url": "https://example.com/lc.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "lc",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "it-single"
+    },
+    "complete": {
+      "task": {
+        "id": "it-single",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "url": "https://example.com/it-single.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "it-single",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "it-multi"
+    },
+    "complete": {
+      "task": {
+        "id": "it-multi",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "url": "https://example.com/it-multi.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "it-multi",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "relay"
+    },
+    "complete": {
+      "task": {
+        "id": "relay",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/relay.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "relay",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "angles"
+    },
+    "complete": {
+      "task": {
+        "id": "angles",
+        "modality": "image",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/angles.png"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "angles",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "si"
+    },
+    "complete": {
+      "task": {
+        "id": "si",
+        "modality": "image",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/si.png"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "si",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  },
+  {
+    "pending": {
+      "task_id": "sv"
+    },
+    "complete": {
+      "task": {
+        "id": "sv",
+        "modality": "video",
+        "status": "succeeded",
+        "content": {
+          "path": "/media/sv.mp4"
+        }
+      }
+    },
+    "cancel": {
+      "task_id": "sv",
+      "action": "delete",
+      "status": "cancelled"
+    }
+  }
+]

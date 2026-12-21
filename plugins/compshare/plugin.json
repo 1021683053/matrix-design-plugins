@@ -1,0 +1,1516 @@
+{
+  "packageId": "custom.provider-2f11df36-1",
+  "contract": 1,
+  "version": "1.0.0",
+  "description": "支持图像、视频和语音生成，可管理音色库。",
+  "title": "优云智算",
+  "environment": "matrix.host/1",
+  "kind": "provider",
+  "auth": "bearer",
+  "resources": [
+    {
+      "key": "voices",
+      "label": "音色",
+      "list": {
+        "path": "/audio/v1/voices",
+        "items": [
+          "items"
+        ],
+        "value": "voice_id",
+        "label": "name",
+        "detail": "description",
+        "groups": {
+          "param": "kind",
+          "field": "kind",
+          "options": [
+            {
+              "value": "preset",
+              "label": "平台预设"
+            },
+            {
+              "value": "custom",
+              "label": "组织自定义"
+            }
+          ]
+        },
+        "sample": {
+          "items": [
+            {
+              "voice_id": "sample-preset",
+              "kind": "preset",
+              "name": "示例旁白",
+              "description": "离线预设样例"
+            },
+            {
+              "voice_id": "sample-custom",
+              "kind": "custom",
+              "name": "示例自定义音色",
+              "description": "离线自定义样例"
+            }
+          ],
+          "total": 2
+        }
+      },
+      "create": {
+        "path": "/audio/v1/voices",
+        "fields": [
+          {
+            "key": "name",
+            "label": "音色名称",
+            "type": "text",
+            "default": "",
+            "maxLength": 64
+          }
+        ],
+        "upload": {
+          "kind": "audio",
+          "path": "/audio/v1/upload_urls",
+          "register": "/audio/v1/assets",
+          "metadata": {
+            "durationMs": true,
+            "minMs": 500,
+            "maxMs": 30000,
+            "maxBytes": 15728640
+          },
+          "result": [
+            "asset",
+            "asset_id"
+          ],
+          "key": "asset_id",
+          "formats": [
+            "wav",
+            "mp3",
+            "flac",
+            "ogg",
+            "m4a"
+          ]
+        },
+        "result": [
+          "voice",
+          "voice_id"
+        ],
+        "idempotency": true
+      },
+      "delete": {
+        "path": "/audio/v1/voices",
+        "success": [
+          "deleted"
+        ],
+        "groups": [
+          "custom"
+        ],
+        "note": "删除会影响所有组织成员。若排队中或生成中的任务正在使用此音色，请等任务结束后再删除。"
+      }
+    }
+  ],
+  "panel": {
+    "collections": [
+      {
+        "resource": "voices",
+        "label": "音色库",
+        "view": "list"
+      }
+    ]
+  },
+  "connection": {
+    "defaultURL": "https://cp.compshare.cn"
+  },
+  "output": "image",
+  "models": [
+    "Qwen-Image-2.1"
+  ],
+  "capabilities": [
+    {
+      "operationId": "image.generate",
+      "fields": [
+        "ratio",
+        "resolution",
+        "extra.optimizePrompt"
+      ],
+      "inputs": [
+        {
+          "key": "references",
+          "label": "参考图",
+          "min": 0,
+          "max": 10,
+          "type": "assetList",
+          "kinds": [
+            "image"
+          ]
+        }
+      ],
+      "form": [
+        {
+          "key": "ratio",
+          "control": "ratio",
+          "label": "宽高比"
+        },
+        {
+          "key": "resolution",
+          "control": "select",
+          "label": "分辨率"
+        },
+        {
+          "key": "extra.optimizePrompt",
+          "control": "switch",
+          "label": "提示词优化"
+        }
+      ],
+      "options": {
+        "ratio": [
+          "1:1",
+          "4:3",
+          "3:4",
+          "3:2",
+          "2:3",
+          "16:9",
+          "9:16"
+        ],
+        "resolution": [
+          "1K",
+          "2K"
+        ]
+      },
+      "defaults": {
+        "ratio": "1:1",
+        "resolution": "1K"
+      },
+      "extra": [
+        {
+          "key": "extra.optimizePrompt",
+          "label": "提示词优化",
+          "type": "switch",
+          "initial": true
+        }
+      ],
+      "maxReferences": 10
+    }
+  ],
+  "perCall": 1,
+  "permissions": {
+    "submit": "/image/v1/tasks",
+    "upload": "/image/v1/upload_urls",
+    "query": "/image/v1/tasks",
+    "downloadOrigins": [],
+    "idempotency": true,
+    "register": "/image/v1/assets"
+  },
+  "structured": true,
+  "payload": "mapped",
+  "encoding": "uploads",
+  "request": {
+    "model": "model",
+    "prompt": "prompt",
+    "operation": "operation",
+    "inputs": "inputs",
+    "parameters": {
+      "ratio": "aspect_ratio",
+      "resolution": "resolution",
+      "extra.optimizePrompt": "optimize_prompt"
+    }
+  },
+  "response": {
+    "upload": "assetId",
+    "id": "task",
+    "state": "status",
+    "progress": "progress",
+    "outputs": "files",
+    "index": "index",
+    "url": "url",
+    "mime": "mime"
+  },
+  "routes": [
+    {
+      "output": "image",
+      "models": [
+        "MiniMax-H3-Image"
+      ],
+      "capabilities": [
+        {
+          "operationId": "image.generate",
+          "fields": [
+            "ratio",
+            "resolution",
+            "extra.optimizePrompt"
+          ],
+          "inputs": [
+            {
+              "key": "references",
+              "label": "参考图",
+              "min": 0,
+              "max": 10,
+              "type": "assetList",
+              "kinds": [
+                "image"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "21:9",
+              "16:9",
+              "5:4",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "4:5",
+              "9:16"
+            ],
+            "resolution": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          },
+          "defaults": {
+            "ratio": "1:1",
+            "resolution": "1K"
+          },
+          "extra": [
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ],
+          "maxReferences": 10
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/image/v1/tasks",
+        "upload": "/image/v1/upload_urls",
+        "query": "/image/v1/tasks",
+        "downloadOrigins": [],
+        "idempotency": true,
+        "register": "/image/v1/assets"
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "uploads",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "ratio": "aspect_ratio",
+          "resolution": "resolution",
+          "extra.optimizePrompt": "optimize_prompt"
+        }
+      },
+      "response": {
+        "upload": "assetId",
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "image",
+      "models": [
+        "doubao-seedream-5-5-261028"
+      ],
+      "capabilities": [
+        {
+          "operationId": "image.generate",
+          "fields": [
+            "ratio",
+            "resolution",
+            "extra.optimizePrompt"
+          ],
+          "inputs": [
+            {
+              "key": "references",
+              "label": "参考图",
+              "min": 0,
+              "max": 10,
+              "type": "assetList",
+              "kinds": [
+                "image"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "ratio": [
+              "1:1",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "16:9",
+              "9:16"
+            ],
+            "resolution": [
+              "1K",
+              "1.5K",
+              "2K"
+            ]
+          },
+          "defaults": {
+            "ratio": "1:1",
+            "resolution": "2K"
+          },
+          "extra": [
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ],
+          "maxReferences": 10
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/image/v1/tasks",
+        "upload": "/image/v1/upload_urls",
+        "query": "/image/v1/tasks",
+        "downloadOrigins": [],
+        "idempotency": true,
+        "register": "/image/v1/assets"
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "uploads",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "ratio": "aspect_ratio",
+          "resolution": "resolution",
+          "extra.optimizePrompt": "optimize_prompt"
+        }
+      },
+      "response": {
+        "upload": "assetId",
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "video",
+      "models": [
+        "MiniMax-H3",
+        "minimax-h3-lite"
+      ],
+      "capabilities": [
+        {
+          "operationId": "video.generate",
+          "fields": [
+            "duration",
+            "resolution",
+            "ratio",
+            "extra.optimizePrompt"
+          ],
+          "form": [
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "视频时长",
+              "unit": "s",
+              "summary": 1,
+              "summaryUnit": "秒",
+              "min": 4,
+              "max": 30,
+              "step": 1
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "ratio": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "defaults": {
+            "duration": 5,
+            "resolution": "768P",
+            "ratio": "16:9"
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "duration": 16
+            },
+            {
+              "duration": 17
+            },
+            {
+              "duration": 18
+            },
+            {
+              "duration": 19
+            },
+            {
+              "duration": 20
+            },
+            {
+              "duration": 21
+            },
+            {
+              "duration": 22
+            },
+            {
+              "duration": 23
+            },
+            {
+              "duration": 24
+            },
+            {
+              "duration": 25
+            },
+            {
+              "duration": 26
+            },
+            {
+              "duration": 27
+            },
+            {
+              "duration": 28
+            },
+            {
+              "duration": 29
+            },
+            {
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ]
+        },
+        {
+          "operationId": "video.keyframes",
+          "fields": [
+            "duration",
+            "resolution",
+            "ratio",
+            "extra.optimizePrompt"
+          ],
+          "frameSets": [
+            "start",
+            "end",
+            "pair"
+          ],
+          "form": [
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "视频时长",
+              "unit": "s",
+              "summary": 1,
+              "summaryUnit": "秒",
+              "min": 4,
+              "max": 30,
+              "step": 1
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "ratio": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "defaults": {
+            "duration": 5,
+            "resolution": "768P",
+            "ratio": "16:9"
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "duration": 16
+            },
+            {
+              "duration": 17
+            },
+            {
+              "duration": 18
+            },
+            {
+              "duration": 19
+            },
+            {
+              "duration": 20
+            },
+            {
+              "duration": 21
+            },
+            {
+              "duration": 22
+            },
+            {
+              "duration": 23
+            },
+            {
+              "duration": 24
+            },
+            {
+              "duration": 25
+            },
+            {
+              "duration": 26
+            },
+            {
+              "duration": 27
+            },
+            {
+              "duration": 28
+            },
+            {
+              "duration": 29
+            },
+            {
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ]
+        },
+        {
+          "operationId": "video.reference",
+          "fields": [
+            "duration",
+            "resolution",
+            "ratio",
+            "extra.optimizePrompt"
+          ],
+          "inputs": [
+            {
+              "key": "references",
+              "label": "参考素材",
+              "min": 1,
+              "max": 12,
+              "type": "assetList",
+              "kinds": [
+                "image",
+                "video",
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "视频时长",
+              "unit": "s",
+              "summary": 1,
+              "summaryUnit": "秒",
+              "min": 4,
+              "max": 30,
+              "step": 1
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "ratio": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "defaults": {
+            "duration": 5,
+            "resolution": "768P",
+            "ratio": "16:9"
+          },
+          "combinations": [
+            {
+              "duration": 4
+            },
+            {
+              "duration": 5
+            },
+            {
+              "duration": 6
+            },
+            {
+              "duration": 7
+            },
+            {
+              "duration": 8
+            },
+            {
+              "duration": 9
+            },
+            {
+              "duration": 10
+            },
+            {
+              "duration": 11
+            },
+            {
+              "duration": 12
+            },
+            {
+              "duration": 13
+            },
+            {
+              "duration": 14
+            },
+            {
+              "duration": 15
+            },
+            {
+              "duration": 16
+            },
+            {
+              "duration": 17
+            },
+            {
+              "duration": 18
+            },
+            {
+              "duration": 19
+            },
+            {
+              "duration": 20
+            },
+            {
+              "duration": 21
+            },
+            {
+              "duration": 22
+            },
+            {
+              "duration": 23
+            },
+            {
+              "duration": 24
+            },
+            {
+              "duration": 25
+            },
+            {
+              "duration": 26
+            },
+            {
+              "duration": 27
+            },
+            {
+              "duration": 28
+            },
+            {
+              "duration": 29
+            },
+            {
+              "duration": 30
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ],
+          "maxReferences": 12
+        },
+        {
+          "operationId": "video.imageToVideo",
+          "fields": [
+            "extra.frameRole",
+            "duration",
+            "resolution",
+            "ratio",
+            "extra.optimizePrompt"
+          ],
+          "form": [
+            {
+              "key": "extra.frameRole",
+              "control": "segmented",
+              "label": "图片用作",
+              "labels": {
+                "first_frame": "首帧",
+                "last_frame": "尾帧"
+              }
+            },
+            {
+              "key": "duration",
+              "control": "slider",
+              "label": "视频时长",
+              "unit": "s",
+              "summary": 1,
+              "summaryUnit": "秒",
+              "min": 4,
+              "max": 30,
+              "step": 1
+            },
+            {
+              "key": "resolution",
+              "control": "select",
+              "label": "分辨率"
+            },
+            {
+              "key": "ratio",
+              "control": "ratio",
+              "label": "宽高比"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "control": "switch",
+              "label": "提示词优化"
+            }
+          ],
+          "options": {
+            "resolution": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K",
+              "4K"
+            ],
+            "ratio": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "defaults": {
+            "duration": 5,
+            "resolution": "768P",
+            "ratio": "16:9"
+          },
+          "extra": [
+            {
+              "key": "extra.frameRole",
+              "label": "图片用作",
+              "type": "choice",
+              "options": [
+                "first_frame",
+                "last_frame"
+              ],
+              "initial": "first_frame"
+            },
+            {
+              "key": "extra.optimizePrompt",
+              "label": "提示词优化",
+              "type": "switch",
+              "initial": true
+            }
+          ]
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/minimax/v2/video_generation",
+        "query": "/minimax/v2/query/video_generation",
+        "downloadOrigins": [],
+        "idempotency": true
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "inline",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "duration": "duration",
+          "resolution": "resolution",
+          "ratio": "ratio",
+          "extra.optimizePrompt": "use_context_ir",
+          "extra.frameRole": "frame_role"
+        }
+      },
+      "response": {
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "audio",
+      "models": [
+        "indextts2.5"
+      ],
+      "capabilities": [
+        {
+          "operationId": "audio.speech",
+          "fields": [
+            "voice",
+            "language",
+            "speed",
+            "extra.autoEmotion",
+            "extra.emotionDescription",
+            "extra.emotionStrength"
+          ],
+          "inputEffects": [
+            {
+              "slot": "speaker",
+              "field": "voice",
+              "effect": "omit"
+            }
+          ],
+          "inputs": [
+            {
+              "key": "speaker",
+              "label": "参考音色",
+              "min": 0,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "voice",
+              "control": "resource",
+              "label": "音色",
+              "resource": "voices",
+              "required": true
+            },
+            {
+              "key": "language",
+              "control": "select",
+              "label": "语言",
+              "labels": {
+                "ZH": "中文",
+                "EN": "英文",
+                "JA": "日文",
+                "ES": "西班牙语",
+                "AR": "阿拉伯语"
+              },
+              "summary": 1
+            },
+            {
+              "key": "speed",
+              "control": "slider",
+              "label": "语速",
+              "summary": 2,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.05
+            },
+            {
+              "key": "extra.autoEmotion",
+              "control": "switch",
+              "label": "自动情绪"
+            },
+            {
+              "key": "extra.emotionDescription",
+              "control": "textarea",
+              "label": "情绪描述"
+            },
+            {
+              "key": "extra.emotionStrength",
+              "control": "slider",
+              "label": "情绪强度"
+            }
+          ],
+          "options": {
+            "language": [
+              "ZH",
+              "EN",
+              "JA",
+              "ES",
+              "AR"
+            ]
+          },
+          "defaults": {
+            "language": "ZH",
+            "speed": 1
+          },
+          "extra": [
+            {
+              "key": "extra.autoEmotion",
+              "label": "自动情绪",
+              "type": "switch",
+              "initial": true
+            },
+            {
+              "key": "extra.emotionDescription",
+              "label": "情绪描述",
+              "when": {
+                "key": "extra.autoEmotion",
+                "equals": false
+              },
+              "type": "text",
+              "limit": 200,
+              "initial": ""
+            },
+            {
+              "key": "extra.emotionStrength",
+              "label": "情绪强度",
+              "type": "number",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "initial": 0.8
+            }
+          ],
+          "maxReferences": 1
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/audio/v1/speech/jobs",
+        "upload": "/audio/v1/upload_urls",
+        "query": "/audio/v1/speech/jobs",
+        "downloadOrigins": [],
+        "idempotency": true,
+        "register": "/audio/v1/assets",
+        "metadata": {
+          "durationMs": true,
+          "formats": [
+            "wav",
+            "mp3",
+            "flac",
+            "ogg",
+            "m4a"
+          ],
+          "minMs": 500,
+          "maxMs": 30000,
+          "maxBytes": 15728640
+        }
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "uploads",
+      "request": {
+        "model": "model",
+        "prompt": "text",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "voice": "speaker",
+          "language": "language",
+          "speed": "speed",
+          "extra.autoEmotion": "auto_emotion",
+          "extra.emotionDescription": "emotion_description",
+          "extra.emotionStrength": "emotion_strength"
+        }
+      },
+      "response": {
+        "upload": "assetId",
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "audio",
+      "models": [
+        "indextts2"
+      ],
+      "capabilities": [
+        {
+          "operationId": "audio.speech",
+          "fields": [
+            "voice",
+            "language",
+            "speed",
+            "extra.autoEmotion",
+            "extra.emotionDescription",
+            "extra.emotionStrength"
+          ],
+          "inputEffects": [
+            {
+              "slot": "speaker",
+              "field": "voice",
+              "effect": "omit"
+            }
+          ],
+          "inputs": [
+            {
+              "key": "speaker",
+              "label": "参考音色",
+              "min": 0,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "voice",
+              "control": "resource",
+              "label": "音色",
+              "resource": "voices",
+              "required": true
+            },
+            {
+              "key": "language",
+              "control": "select",
+              "label": "语言",
+              "labels": {
+                "ZH": "中文",
+                "EN": "英文"
+              },
+              "summary": 1
+            },
+            {
+              "key": "speed",
+              "control": "slider",
+              "label": "语速",
+              "summary": 2,
+              "min": 0.5,
+              "max": 2,
+              "step": 0.05
+            },
+            {
+              "key": "extra.autoEmotion",
+              "control": "switch",
+              "label": "自动情绪"
+            },
+            {
+              "key": "extra.emotionDescription",
+              "control": "textarea",
+              "label": "情绪描述"
+            },
+            {
+              "key": "extra.emotionStrength",
+              "control": "slider",
+              "label": "情绪强度"
+            }
+          ],
+          "options": {
+            "language": [
+              "ZH",
+              "EN"
+            ]
+          },
+          "defaults": {
+            "language": "ZH",
+            "speed": 1
+          },
+          "extra": [
+            {
+              "key": "extra.autoEmotion",
+              "label": "自动情绪",
+              "type": "switch",
+              "initial": true
+            },
+            {
+              "key": "extra.emotionDescription",
+              "label": "情绪描述",
+              "when": {
+                "key": "extra.autoEmotion",
+                "equals": false
+              },
+              "type": "text",
+              "limit": 200,
+              "initial": ""
+            },
+            {
+              "key": "extra.emotionStrength",
+              "label": "情绪强度",
+              "type": "number",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "initial": 0.8
+            }
+          ],
+          "maxReferences": 1
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/audio/v1/speech/jobs",
+        "upload": "/audio/v1/upload_urls",
+        "query": "/audio/v1/speech/jobs",
+        "downloadOrigins": [],
+        "idempotency": true,
+        "register": "/audio/v1/assets",
+        "metadata": {
+          "durationMs": true,
+          "formats": [
+            "wav",
+            "mp3",
+            "flac",
+            "ogg",
+            "m4a"
+          ],
+          "minMs": 500,
+          "maxMs": 30000,
+          "maxBytes": 15728640
+        }
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "uploads",
+      "request": {
+        "model": "model",
+        "prompt": "text",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "voice": "speaker",
+          "language": "language",
+          "speed": "speed",
+          "extra.autoEmotion": "auto_emotion",
+          "extra.emotionDescription": "emotion_description",
+          "extra.emotionStrength": "emotion_strength"
+        }
+      },
+      "response": {
+        "upload": "assetId",
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    },
+    {
+      "output": "audio",
+      "models": [
+        "doubao-seed-audio-1-5-261128"
+      ],
+      "capabilities": [
+        {
+          "operationId": "audio.speech",
+          "fields": [
+            "voice",
+            "extra.seedFormat",
+            "extra.seedSampleRate"
+          ],
+          "inputEffects": [
+            {
+              "slot": "speaker",
+              "field": "voice",
+              "effect": "omit"
+            }
+          ],
+          "inputs": [
+            {
+              "key": "speaker",
+              "label": "参考音色",
+              "min": 0,
+              "max": 1,
+              "type": "asset",
+              "kinds": [
+                "audio"
+              ]
+            }
+          ],
+          "form": [
+            {
+              "key": "voice",
+              "control": "resource",
+              "label": "库音色",
+              "resource": "voices"
+            },
+            {
+              "key": "extra.seedFormat",
+              "control": "segmented",
+              "label": "输出格式",
+              "labels": {
+                "wav": "WAV",
+                "mp3": "MP3"
+              },
+              "summary": 1
+            },
+            {
+              "key": "extra.seedSampleRate",
+              "control": "select",
+              "label": "采样率",
+              "unit": "Hz",
+              "summary": 2,
+              "summaryUnit": "Hz"
+            }
+          ],
+          "extra": [
+            {
+              "key": "extra.seedFormat",
+              "label": "输出格式",
+              "type": "choice",
+              "options": [
+                "wav",
+                "mp3"
+              ],
+              "initial": "wav"
+            },
+            {
+              "key": "extra.seedSampleRate",
+              "label": "采样率",
+              "type": "choice",
+              "options": [
+                "8000",
+                "16000",
+                "24000",
+                "32000",
+                "44100",
+                "48000"
+              ],
+              "initial": "44100"
+            }
+          ],
+          "maxReferences": 1
+        }
+      ],
+      "perCall": 1,
+      "permissions": {
+        "submit": "/audio/v1/speech/jobs",
+        "upload": "/audio/v1/upload_urls",
+        "query": "/audio/v1/speech/jobs",
+        "downloadOrigins": [],
+        "idempotency": true,
+        "register": "/audio/v1/assets",
+        "metadata": {
+          "purpose": "seed_media",
+          "durationMs": true,
+          "formats": [
+            "wav",
+            "mp3"
+          ],
+          "minMs": 2000,
+          "maxMs": 30000,
+          "maxBytes": 15000000
+        }
+      },
+      "structured": true,
+      "payload": "mapped",
+      "encoding": "uploads",
+      "request": {
+        "model": "model",
+        "prompt": "prompt",
+        "operation": "operation",
+        "inputs": "inputs",
+        "parameters": {
+          "voice": "speaker",
+          "extra.seedFormat": "output_format",
+          "extra.seedSampleRate": "sample_rate"
+        }
+      },
+      "response": {
+        "upload": "assetId",
+        "id": "task",
+        "state": "status",
+        "progress": "progress",
+        "outputs": "files",
+        "index": "index",
+        "url": "url",
+        "mime": "mime"
+      }
+    }
+  ],
+  "minAppVersion": "0.1.0-preview.1"
+}

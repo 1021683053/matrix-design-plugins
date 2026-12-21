@@ -1,0 +1,107 @@
+[
+  {
+    "actionId": "portrait-retouch",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "face-shape",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "body-shape",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "color-tone",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "cleanup",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "background-edit",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "relight",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "styling",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "image-restore",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "nodes.createNext"
+    ]
+  },
+  {
+    "actionId": "person-scene",
+    "at": "node.toolbar",
+    "kind": "image",
+    "expect": [
+      "tools.run",
+      "canvas.apply"
+    ]
+  },
+  {
+    "actionId": "face-shape",
+    "at": "node.composer",
+    "kind": "image",
+    "expect": [
+      "composer.insert"
+    ]
+  },
+  {
+    "actionId": "portrait-retouch",
+    "at": "node.composer",
+    "kind": "image",
+    "expect": [
+      "composer.insert"
+    ]
+  },
+  {
+    "actionId": "body-shape",
+    "at": "node.composer",
+    "kind": "image",
+    "expect": [
+      "composer.insert"
+    ]
+  }
+]

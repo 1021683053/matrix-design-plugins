@@ -6,14 +6,33 @@
 
 在 Matrix Design 的「插件中心 → 插件市场」里搜索并安装。也可在 Release 中选择以 `.matrix-plugin.json` 结尾的附件，使用「导入插件」，检查内容和模拟结果后保存。GitHub 自动生成的源码 ZIP 不能直接导入。
 
-首个插件 [双镜头草稿](plugins/shot-pair/) 让同一张图片同时连接到两份视频草稿。它不调用模型，可用于验证整组撤销和重启后的可用性。
+## 可安装插件
 
-## 开发与投稿
+| 插件 | 类型 | 用途 |
+| --- | --- | --- |
+| [优云智算](plugins/compshare/) | 媒体供应商 | 图片、视频、语音生成及音色管理。 |
+| [PrismForge](plugins/prismforge/) | 媒体供应商 | 图片、多角度、视频、数字人和超分辨率。连接时填写自己的网关地址。 |
+| [影楼摄影](plugins/studio-photography/) | 画布扩展 | 创建修图草稿，向输入栏插入提示词，调用本地抠图工具准备人物换景。 |
 
-1. 修改现有插件，或从 [画布扩展](plugins/shot-pair/) 和 [图片协议示例](examples/image-provider/plugin.json) 选择起点。示例供应商的型号仅供说明，`examples/` 中的文件不会上架。用 Agent 开发时可直接使用 [matrix-design-plugin Skill](.agents/skills/matrix-design-plugin/SKILL.md)。
-2. 也可在桌面端选择「导出插件」，运行 `npm run unpack -- /path/to/plugin.share.matrix-plugin.json 0.1.0-preview.1`。第二个参数仅用于补齐分享包中缺失的最低版本，按实测结果填写。命令只创建新目录。扩展缺少样例时，先补齐 `tests/examples.json`。
-3. 在仓库根目录运行 `npm run check`。命令会运行测试并重新生成 `dist/index.json` 和每个插件的分享包。构建只检查文件结构、版本、入口语法与样例基本形状，不会执行投稿代码。请在目标客户端导入分享包，核对权限、离线模拟及实际入口。
-4. 提交源码与测试，在 PR 中说明新增能力、最低客户端版本、已验证的操作和权限变化。仅提交具备公开分发权的内容。去除凭据、用户数据、本机路径、私有文档和维护备份。
+## 在客户端开发和更新
+
+1. 在「插件中心」创建插件，或打开已安装的市场插件，使用「用 Agent 修改」。内置 Agent 可以读取当前客户端的 SDK、插件文件、文档和测试记录，提交前会做校验和离线模拟。核对候选后保存。使用真实账号试跑可能产生费用。
+2. 在插件概览打开「版本管理」，设置版本和实际验证的最低客户端版本。更新时保留原 `packageId` 并递增版本。点击「导出插件」生成分享包。请勿提交私人维护备份。
+3. 在本仓库运行以下命令，文件路径换成实际导出的包。
+
+```sh
+npm run unpack -- ~/Downloads/custom.provider-6180b1b6-3.share.matrix-plugin.json
+npm run check
+git status --short
+git diff -- plugins/
+```
+
+同一命令可新增和更新插件。工具按清单中的 `packageId` 查找原目录，保留可读目录名。内容相同会跳过写入，版本降低、同版本改写、类型变化或校验失败会拒绝更新。更新会替换原目录，包含移除新包中没有的文件。使用前先保存目录中手工编辑的内容。旧分享包缺少版本下限时，可在文件名后追加已验证的最低版本，例如 `0.1.0-preview.1`。
+
+4. 检查新增文件、源码、测试样例、网关地址和权限。只提交有权公开分发的内容，移除密钥、个人网关、本机路径、私人说明和真实任务数据。运行检查只会校验文件结构、版本、入口语法与样例基本形状，实际行为请在客户端验证。
+5. 将源码提交并推送至主分支，可累计多个插件后统一发布。发布后在 Matrix Design 联网刷新插件市场。内容与发布包一致时恢复后续更新资格。若发布前另行修改了仓库源码，可先导出本地修改，再点「恢复市场版本」。
+
+直接维护源码时，可参考 [matrix-design-plugin Skill](.agents/skills/matrix-design-plugin/SKILL.md) 和 [图片协议示例](examples/image-provider/plugin.json)。`examples/` 中的文件不会上架。
 
 ## 版本规则
 
@@ -29,8 +48,8 @@
 
 ## 发布
 
-- PR 与主分支推送只触发 [校验](.github/workflows/market.yml)。维护者审核多个改动后，在 GitHub Actions 中选择「插件市场 → Run workflow → main」统一发布。
+- 主分支推送只触发 [校验](.github/workflows/market.yml)。要正式发布时，在 GitHub Actions 中选择「插件市场 → Run workflow → main」统一发布。
 - 发布任务会读取最近正式版的索引，对比同标识插件的类型、版本和包摘要，拒绝降级及同版本替换。首次发布无需历史索引。要本地预演差异检查，可将上次发布的索引放在构建目录外，运行 `MARKET_TAG=market-2 npm run build -- /path/to/previous-index.json`。
 - 任务从同一个提交生成一份完整的 `index.json` 和每个插件独立的 `<packageId>.matrix-plugin.json`，一起附加到一条正式 Release。发布依赖仓库自带的工作流令牌。无需单独上传 CDN。不要在这个仓库发布其他产品的 Latest Release。
 - 安装端读取 `releases/latest/download/index.json`，再根据其中的 `tag` 固定下载 `releases/download/<tag>/<packageId>.matrix-plugin.json`，校验附件 SHA-256、归档摘要、插件身份和声明。更新失败时保留已生效的版本。已发布的包若需修复，恢复正确源码、递增插件版本并重新发布。
-- 如同时维护同级 Matrix Design 源码，可在主仓库执行 `node --import ./tooling/canvas/renderer.mjs tooling/extensions/verify-market.mjs`，在临时工作区逐个检查安装、模拟和分享导出。发布前还可在主仓库执行 `pnpm build && node tooling/extensions/market-desktop.cjs`，从本地附件完成桌面安装、重开、创建双镜头和撤销。
+- 如同时维护同级 Matrix Design 源码，可在主仓库执行 `node --import ./tooling/canvas/renderer.mjs tooling/extensions/verify-market.mjs`，在临时工作区逐个检查安装、模拟和分享导出。发布前还可在主仓库执行 `pnpm build && node tooling/extensions/market-desktop.cjs`，从本地附件完成桌面安装、版本修改、恢复、重开、创建人像精修草稿和撤销。发布后可用 `MATRIX_LIVE_RELEASE=1 node tooling/extensions/market-desktop.cjs` 验证实际下载。

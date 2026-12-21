@@ -220,3 +220,24 @@ test('开发资料随版本发布，拒绝私密内容、未知文件和越界�
   assert.throws(() => unpack(copy.root, JSON.stringify(bad)), /开发资料格式无效/);
   assert.equal(pack(restored).data, original.data);
 });
+
+test('供应商保留接口原文，PrismForge 的分享包和索引不携带真实站点', () => {
+  const prism = pack(fileURLToPath(new URL('../plugins/prismforge/', import.meta.url)));
+  const compshare = pack(fileURLToPath(new URL('../plugins/compshare/', import.meta.url)));
+  for (const item of [prism, compshare]) {
+    const { source } = JSON.parse(item.data).content;
+    const manifest = JSON.parse(source.slice('export default '.length, -' as const;\n'.length));
+    const references = manifest.docs.api.split('## 接口原文')[1];
+    const links = [...references.matchAll(/^- \[[^\]]+\]\(([^)]+)\)$/gm)].map((m) => m[1]);
+    assert(new Set(links).size >= 8);
+    if (item === prism) {
+      assert(links.every((path) => /^\/docs\/[\w-]+$/.test(path)));
+      assert(!manifest.connection?.defaultURL);
+      // 分享包只允许示例素材的保留域名，失败时不打印实际地址。
+      assert(!/https?:\/\/(?!example\.com\/)/i.test(JSON.stringify(item)));
+      assert(!/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(source));
+    } else {
+      assert(links.every((url) => url.startsWith('https://www.compshare.cn/docs/')));
+    }
+  }
+});

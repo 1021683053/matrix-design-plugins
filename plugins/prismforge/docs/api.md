@@ -13,3 +13,16 @@
 提交回执应有 `task_id`。查询读取 `task.id` 和 `task.status`。排队或运行时继续轮询，成功时取 `task.content.url` 或 `task.content.path`，按操作返回 PNG 或 MP4。取消须核对任务编号、删除动作和取消状态。不能把缺少任务编号或输出地址的响应判为成功。
 
 遇到 404 先核对网关地址、路由和部署模式。局部重绘出现 `missing_optimizer` 时需核对网关的改写模型配置。不自动重复提交。
+
+## 接口原文
+
+下列路径相对于本机连接的站点根目录。发布时只保留路径。部署内容可能不同，维护前按需核对对应页面。
+
+- [MiniMax H3 视频](/docs/minimax-h3)
+- [Qwen-Image 图片生成](/docs/qwen-image)
+- [MiniMax-H3-Image 图片生成与局部重绘](/docs/minimax-h3-image)
+- [LongCat 数字人](/docs/longcat-video-avatar)
+- [InfiniteTalk 单人与多人](/docs/infinitetalk)
+- [RelayVSR 视频超分](/docs/relayvsr)
+- [SeedVR2 图片与视频超分](/docs/seedvr2_7b)
+- [Qwen Image Edit 2511 多角度](/docs/qwen-image-edit-2511-angles)

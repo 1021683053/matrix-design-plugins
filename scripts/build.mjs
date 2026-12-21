@@ -21,7 +21,7 @@ export function checkVersion(current, previous) {
 
 /** 索引与全部附件来自同一份检出目录，先完整校验，后写入可重新生成的产物。 */
 export function build(root, tag, previous = []) {
-  assert.match(tag, /^market-[1-9]\d{0,11}$/);
+  assert.match(tag, /^market\.[1-9]\d{0,11}$/);
   const plugins = join(root, 'plugins');
   const packages = new Map();
   for (const folder of readdirSync(plugins, { withFileTypes: true }).sort((a, b) =>
@@ -52,7 +52,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const previous = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')).plugins : [];
   const result = build(
     fileURLToPath(new URL('../', import.meta.url)),
-    process.env.MARKET_TAG ?? 'market-1',
+    process.env.MARKET_TAG ?? 'market.1',
     previous,
   );
   console.log('已构建', result.tag, '共', result.plugins.length, '个插件');

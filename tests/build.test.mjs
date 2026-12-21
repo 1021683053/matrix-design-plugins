@@ -55,10 +55,12 @@ function workspace(t) {
 
 test('同一源码跨市场批次保持完全一致的分享包，三层摘要均可复核', (t) => {
   const { root, header } = workspace(t);
-  const first = build(root, 'market-8');
-  const next = build(root, 'market-9', first.plugins);
+  for (const tag of ['market-8', 'market.0', 'market.08', 'market/8', 'marketX8'])
+    assert.throws(() => build(root, tag));
+  const first = build(root, 'market.8');
+  const next = build(root, 'market.9', first.plugins);
   assert.deepEqual(first.plugins, next.plugins);
-  assert.equal(next.tag, 'market-9');
+  assert.equal(next.tag, 'market.9');
   const data = readFileSync(join(root, 'dist', header.packageId + '.matrix-plugin.json'), 'utf8');
   const { content, checksum } = JSON.parse(data);
   assert.equal(next.plugins[0].sha256, digest(data));
@@ -74,7 +76,7 @@ test('同一源码跨市场批次保持完全一致的分享包，三层摘要�
 test('同版本替换、降级和非法版本均被拒绝，预览版下限可独立提高', (t) => {
   const { root, edit } = workspace(t);
   edit({ version: '1.9.0' });
-  const { plugins } = build(root, 'market-1');
+  const { plugins } = build(root, 'market.1');
   for (const change of [
     { version: '1.8.0' },
     { version: '1.9.0', title: '变更' },
@@ -83,10 +85,10 @@ test('同版本替换、降级和非法版本均被拒绝，预览版下限可�
     { version: '1.10.0', minAppVersion: '1.0.65536' },
   ]) {
     edit(change);
-    assert.throws(() => build(root, 'market-2', plugins));
+    assert.throws(() => build(root, 'market.2', plugins));
   }
   edit({ version: '1.10.0', minAppVersion: '0.1.0-preview.10' });
-  assert.equal(build(root, 'market-2', plugins).plugins[0].version, '1.10.0');
+  assert.equal(build(root, 'market.2', plugins).plugins[0].version, '1.10.0');
 });
 
 test('拒绝重复标识、额外文件和双入口', (t) => {
@@ -94,11 +96,11 @@ test('拒绝重复标识、额外文件和双入口', (t) => {
   for (const name of ['index.js', 'private.txt']) {
     const file = join(folder, name);
     writeFileSync(file, '');
-    assert.throws(() => build(root, 'market-1'));
+    assert.throws(() => build(root, 'market.1'));
     rmSync(file);
   }
   cpSync(folder, join(root, 'plugins/copy'), { recursive: true });
-  assert.throws(() => build(root, 'market-1'), /重复/);
+  assert.throws(() => build(root, 'market.1'), /重复/);
 });
 
 test('兼容供应商可无脚本，多路由供应商的样例按声明顺序组装', (t) => {
@@ -111,14 +113,14 @@ test('兼容供应商可无脚本，多路由供应商的样例按声明顺序�
     capabilities: [{ operationId: 'image.generate', fields: [] }],
   };
   edit({ kind: 'provider', adapter: 'openai.image', ...route });
-  assert.equal(build(root, 'market-1').plugins[0].kind, 'provider');
+  assert.equal(build(root, 'market.1').plugins[0].kind, 'provider');
   edit({ kind: 'provider', ...route, routes: [{ ...route, models: ['test-b'] }] });
-  assert.throws(() => build(root, 'market-2'));
+  assert.throws(() => build(root, 'market.2'));
   writeFileSync(
     file,
     JSON.stringify([{ complete: { result: 'a' } }, { complete: { result: 'b' } }]),
   );
-  const { plugins } = build(root, 'market-2');
+  const { plugins } = build(root, 'market.2');
   const { content } = JSON.parse(
     readFileSync(join(root, 'dist/' + plugins[0].packageId + '.matrix-plugin.json'), 'utf8'),
   );
@@ -203,7 +205,7 @@ test('开发资料随版本发布，拒绝私密内容、未知文件和越界�
   assert.equal(readFileSync(join(restored, 'docs/api.md'), 'utf8'), '使用画布接口。');
   assert.equal(JSON.parse(readFileSync(join(restored, 'plugin.json'), 'utf8')).docs, undefined);
   writeFileSync(api, '新增画布操作。');
-  assert.throws(() => build(root, 'market-2', [original.entry]), /提高插件版本/);
+  assert.throws(() => build(root, 'market.2', [original.entry]), /提高插件版本/);
   for (const value of ['token=example', 'https://example.org/path?id=1', '文'.repeat(24001)]) {
     writeFileSync(api, value);
     assert.throws(() => pack(folder), /开发资料|资料过长/);

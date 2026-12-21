@@ -28,6 +28,8 @@ jobs:
     permissions:
       contents: write
     concurrency: plugin-market-release
+    env:
+      MARKET_TAG: market.${{ github.run_number }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -47,8 +49,6 @@ jobs:
             gh release download "$tag" --pattern index.json --dir "$RUNNER_TEMP"
           fi
       - name: 校验版本并从同一提交构建全部附件
-        env:
-          MARKET_TAG: market-${{ github.run_number }}
         run: |
           if [[ -f "$RUNNER_TEMP/index.json" ]]; then
             node scripts/build.mjs "$RUNNER_TEMP/index.json"
@@ -58,7 +58,6 @@ jobs:
       - name: 发布市场索引与独立插件包
         env:
           GH_TOKEN: ${{ github.token }}
-          MARKET_TAG: market-${{ github.run_number }}
         run: |
           gh release create "$MARKET_TAG" dist/*.json --target "$GITHUB_SHA" \
             --title "插件市场 · $MARKET_TAG" --generate-notes --latest

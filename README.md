@@ -55,14 +55,14 @@ git diff -- plugins/
 | `version` | 插件自己的三段数字版本。已发布的包内容变化时必须递增，包括随包发布的说明或样例。 |
 | `minAppVersion` | 此插件支持的最低 Matrix Design 版本。由插件单向声明，安装或更新时由客户端核验。 |
 | `contract`、`environment` | 插件宿主接口约定，当前为 `1` 和 `matrix.host/1`。 |
-| `market-N` | 一批市场附件的发布标签，N 取 Actions 运行编号。与插件和客户端版本独立。 |
+| `market.N` | 一批市场附件的发布标签，N 取 Actions 运行编号。与插件和客户端版本独立。 |
 
 客户端按数字比较基础版本及预览序号。同一基础版本中，`0.1.0-preview.2` 低于 `0.1.0-preview.10`，两者都低于正式版 `0.1.0`。只有插件新增的能力确实需要更高客户端版本时才提高最低版本，无须随每次客户端升级修改所有插件。
 
 ## 发布
 
 - 主分支推送只触发 [校验](.github/workflows/market.yml)。要正式发布时，在 GitHub Actions 中选择「插件市场 → Run workflow → main」统一发布。
-- 发布任务会读取最近正式版的索引，对比同标识插件的类型、版本和包摘要，拒绝降级及同版本替换。首次发布无需历史索引。要本地预演差异检查，可将上次发布的索引放在构建目录外，运行 `MARKET_TAG=market-2 npm run build -- /path/to/previous-index.json`。
+- 发布任务会读取最近正式版的索引，对比同标识插件的类型、版本和包摘要，拒绝降级及同版本替换。首次发布无需历史索引。要本地预演差异检查，可将上次发布的索引放在构建目录外，运行 `MARKET_TAG=market.2 npm run build -- /path/to/previous-index.json`。
 - 任务从同一个提交生成一份完整的 `index.json` 和每个插件独立的 `<packageId>.matrix-plugin.json`，一起附加到一条正式 Release。发布依赖仓库自带的工作流令牌。无需单独上传 CDN。不要在这个仓库发布其他产品的 Latest Release。
 - 安装端读取 `releases/latest/download/index.json`，再根据其中的 `tag` 固定下载 `releases/download/<tag>/<packageId>.matrix-plugin.json`，校验附件 SHA-256、归档摘要、插件身份和声明。更新失败时保留已生效的版本。已发布的包若需修复，恢复正确源码、递增插件版本并重新发布。
 - 如同时维护同级 Matrix Design 源码，可在主仓库执行 `node --import ./tooling/canvas/renderer.mjs tooling/extensions/verify-market.mjs`，在临时工作区逐个检查安装、模拟和分享导出。发布前还可在主仓库执行 `pnpm build && node tooling/extensions/market-desktop.cjs`，从本地附件完成桌面安装、版本修改、恢复、重开、创建人像精修草稿和撤销。发布后可用 `MATRIX_LIVE_RELEASE=1 node tooling/extensions/market-desktop.cjs` 验证实际下载。

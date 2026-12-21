@@ -1,0 +1,64 @@
+name: 插件市场
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 版本 v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # 版本 v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm run check
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    permissions:
+      contents: write
+    concurrency: plugin-market-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 版本 v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # 版本 v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: 获取最近一次正式发布的索引
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --exclude-pre-releases --exclude-drafts --limit 100 --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
+          if [[ -n "$tag" ]]; then
+            gh release download "$tag" --pattern index.json --dir "$RUNNER_TEMP"
+          fi
+      - name: 校验版本并从同一提交构建全部附件
+        env:
+          MARKET_TAG: market-${{ github.run_number }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/index.json" ]]; then
+            node scripts/build.mjs "$RUNNER_TEMP/index.json"
+          else
+            node scripts/build.mjs
+          fi
+      - name: 发布市场索引与独立插件包
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKET_TAG: market-${{ github.run_number }}
+        run: |
+          gh release create "$MARKET_TAG" dist/*.json --target "$GITHUB_SHA" \
+            --title "插件市场 · $MARKET_TAG" --generate-notes --latest

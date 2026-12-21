@@ -1,0 +1,14 @@
+{
+  "name": "matrix-design-plugins",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm test && npm run build",
+    "unpack": "node scripts/unpack.mjs"
+  }
+}

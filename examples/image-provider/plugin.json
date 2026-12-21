@@ -1,0 +1,20 @@
+{
+  "packageId": "custom.example-image",
+  "title": "图片协议示例",
+  "description": "演示如何为兼容图片接口声明单个型号，使用前请替换为已验证的型号。",
+  "kind": "provider",
+  "version": "1.0.0",
+  "minAppVersion": "0.1.0-preview.1",
+  "contract": 1,
+  "environment": "matrix.host/1",
+  "adapter": "openai.image",
+  "models": ["example-image-1"],
+  "capabilities": [
+    {
+      "operationId": "image.generate",
+      "fields": ["size", "quality", "count"],
+      "maxCount": 4,
+      "maxReferences": 4
+    }
+  ]
+}
